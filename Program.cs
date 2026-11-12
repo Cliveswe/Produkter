@@ -47,14 +47,17 @@ public class Program
         // Configure dependency injection
         HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
 
+        // One DbContext instance per scope
         builder.Services.AddDbContext<AppDbContext>(options =>
             options.UseNpgsql(connectionString));
 
+        // One service instance per scope
         builder.Services.AddScoped<KundService>();
 
         // Build the application
         using IHost app = builder.Build();
 
+        // request KundService, DI automatically creates its AppDbContext dependency.
         // Create a scope and resolve the service
         await using var scope = app.Services.CreateAsyncScope();
 
