@@ -65,7 +65,7 @@ public class Program
             scope.ServiceProvider.GetRequiredService<KundService>();
 
         // Execute database operations
-        //await kundService.GetAllKunderAsync();
+        await kundService.GetAllKunderAsync();
 
         //// Configure EF Core
         //var options = new DbContextOptionsBuilder<AppDbContext>()
