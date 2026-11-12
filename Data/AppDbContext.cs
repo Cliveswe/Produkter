@@ -4,13 +4,8 @@ using Produkter.Models;
 
 namespace Produkter.Data;
 
-public class AppDbContext : DbContext
+public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
-    public AppDbContext(DbContextOptions<AppDbContext> options)
-        : base(options)
-    {
-    }
-
     public DbSet<Kund> Kunder => Set<Kund>();
 
     /// <summary>
