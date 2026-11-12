@@ -361,3 +361,6 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# .env file for storing secrets in development environment (see https://docs.microsoft.com/en-us/aspnet/core/security/app-secrets)
+.env
