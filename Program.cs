@@ -1,7 +1,10 @@
 ﻿using DotNetEnv;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Produkter.Data;
 using Produkter.Models;
+using Produkter.Services;
 
 namespace Produkter;
 
@@ -34,38 +37,58 @@ public class Program
         Console.WriteLine("Password loaded: Yes");
 
         // Build connection string
-        var connectionString =
+        string connectionString =
             $"Host={host};" +
             $"Port={port};" +
             $"Database={database};" +
             $"Username={username};" +
             $"Password={password}";
 
-        // Configure EF Core
-        var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseNpgsql(connectionString)
-            .Options;
+        // Configure dependency injection
+        HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
 
-        await using AppDbContext db = new AppDbContext(options);
+        builder.Services.AddDbContext<AppDbContext>(options =>
+            options.UseNpgsql(connectionString));
 
-        // Test connection
-        try
-        {
-            Console.WriteLine("\nAttempting database connection...");
+        builder.Services.AddScoped<KundService>();
 
-            await db.Database.OpenConnectionAsync();
+        // Build the application
+        using IHost app = builder.Build();
 
-            Console.WriteLine("Successfully connected to PostgreSQL!");
+        // Create a scope and resolve the service
+        await using var scope = app.Services.CreateAsyncScope();
 
-            await db.Database.CloseConnectionAsync();
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine("\nDatabase connection failed!");
-            Console.WriteLine(ex.ToString());
-        }
-        List<Kund> kunder = await db.Kunder.ToListAsync();
-        Console.WriteLine(kunder.Count);
+        KundService kundService =
+            scope.ServiceProvider.GetRequiredService<KundService>();
+
+        // Execute database operations
+        await kundService.GetAllKunderAsync();
+
+        //// Configure EF Core
+        //var options = new DbContextOptionsBuilder<AppDbContext>()
+        //    .UseNpgsql(connectionString)
+        //    .Options;
+
+        //await using AppDbContext db = new AppDbContext(options);
+
+        //// Test connection
+        //try
+        //{
+        //    Console.WriteLine("\nAttempting database connection...");
+
+        //    await db.Database.OpenConnectionAsync();
+
+        //    Console.WriteLine("Successfully connected to PostgreSQL!");
+
+        //    await db.Database.CloseConnectionAsync();
+        //}
+        //catch (Exception ex)
+        //{
+        //    Console.WriteLine("\nDatabase connection failed!");
+        //    Console.WriteLine(ex.ToString());
+        //}
+        //List<Kund> kunder = await db.Kunder.ToListAsync();
+        //Console.WriteLine(kunder.Count);
         //foreach (var kund in kunder)
         //{
         //    Console.WriteLine(
@@ -101,7 +124,7 @@ public class Program
     private static bool LoadEnvironmentVariables()
     {
         // Locate and load .env
-        var envPath = Path.Combine(
+        string envPath = Path.Combine(
             Directory.GetCurrentDirectory(),
             ".env"
             );
