@@ -12,44 +12,18 @@ public class Program
         Console.WriteLine("Starting application...");
 
         // Load environment variables
-        // Locate and load .env
-        var envPath = Path.Combine(
-            Directory.GetCurrentDirectory(),
-            ".env"
-            );
-
-        Console.WriteLine($"Looking for: {envPath}");
-
-        if (!File.Exists(envPath))
+        if (!LoadEnvironmentVariables())
         {
-            Console.WriteLine(".env file not found!");
             return;
         }
 
-        Env.Load(envPath);
-        Console.WriteLine("\nChecking loaded variables:");
-
-        Console.WriteLine($"DB_HOST: {Environment.GetEnvironmentVariable("DB_HOST") ?? "NOT FOUND"}");
-        Console.WriteLine($"DB_PORT: {Environment.GetEnvironmentVariable("DB_PORT") ?? "NOT FOUND"}");
-        Console.WriteLine($"DB_NAME: {Environment.GetEnvironmentVariable("DB_NAME") ?? "NOT FOUND"}");
-        Console.WriteLine($"DB_USER: {Environment.GetEnvironmentVariable("DB_USER") ?? "NOT FOUND"}");
-        Console.WriteLine($"DB_PASSWORD loaded: {!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DB_PASSWORD"))}");
-
         // Read database settings
-        var host = Environment.GetEnvironmentVariable("DB_HOST");
-        var port = Environment.GetEnvironmentVariable("DB_PORT");
-        var database = Environment.GetEnvironmentVariable("DB_NAME");
-        var username = Environment.GetEnvironmentVariable("DB_USER");
-        var password = Environment.GetEnvironmentVariable("DB_PASSWORD");
+        string? host, port, database, username, password;
+        ReadDatabaseSettings(out host, out port, out database, out username, out password);
 
         // Validate environment variables
-        if (string.IsNullOrWhiteSpace(host) ||
-            string.IsNullOrWhiteSpace(port) ||
-            string.IsNullOrWhiteSpace(database) ||
-            string.IsNullOrWhiteSpace(username) ||
-            string.IsNullOrWhiteSpace(password))
+        if (!ValidateEnvironmentVariables(host, port, database, username, password))
         {
-            Console.WriteLine("Missing database environment variables!");
             return;
         }
 
@@ -98,5 +72,57 @@ public class Program
         //        $"{kund.KundId}: {kund.Fornamn} {kund.Efternamn} - {kund.Epost}"
         //    );
         //}
+    }
+
+    private static bool ValidateEnvironmentVariables(string? host, string? port, string? database, string? username, string? password)
+    {
+        if (string.IsNullOrWhiteSpace(host) ||
+            string.IsNullOrWhiteSpace(port) ||
+            string.IsNullOrWhiteSpace(database) ||
+            string.IsNullOrWhiteSpace(username) ||
+            string.IsNullOrWhiteSpace(password))
+        {
+            Console.WriteLine("Missing database environment variables!");
+            return false;
+        }
+
+        return true;
+    }
+
+    private static void ReadDatabaseSettings(out string? host, out string? port, out string? database, out string? username, out string? password)
+    {
+        host = Environment.GetEnvironmentVariable("DB_HOST");
+        port = Environment.GetEnvironmentVariable("DB_PORT");
+        database = Environment.GetEnvironmentVariable("DB_NAME");
+        username = Environment.GetEnvironmentVariable("DB_USER");
+        password = Environment.GetEnvironmentVariable("DB_PASSWORD");
+    }
+
+    private static bool LoadEnvironmentVariables()
+    {
+        // Locate and load .env
+        var envPath = Path.Combine(
+            Directory.GetCurrentDirectory(),
+            ".env"
+            );
+
+        Console.WriteLine($"Looking for: {envPath}");
+
+        if (!File.Exists(envPath))
+        {
+            Console.WriteLine(".env file not found!");
+            return false;
+        }
+
+        Env.Load(envPath);
+        Console.WriteLine("\nChecking loaded variables:");
+
+        Console.WriteLine($"DB_HOST: {Environment.GetEnvironmentVariable("DB_HOST") ?? "NOT FOUND"}");
+        Console.WriteLine($"DB_PORT: {Environment.GetEnvironmentVariable("DB_PORT") ?? "NOT FOUND"}");
+        Console.WriteLine($"DB_NAME: {Environment.GetEnvironmentVariable("DB_NAME") ?? "NOT FOUND"}");
+        Console.WriteLine($"DB_USER: {Environment.GetEnvironmentVariable("DB_USER") ?? "NOT FOUND"}");
+        Console.WriteLine($"DB_PASSWORD loaded: {!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DB_PASSWORD"))}");
+
+        return true;
     }
 }
