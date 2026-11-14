@@ -20,5 +20,7 @@ public class KategoriConfiguration : IEntityTypeConfiguration<Kategori>
             .HasColumnName("namn")
             .HasMaxLength(100)
             .IsRequired();
+        builder.HasIndex(k => k.Namn)
+            .IsUnique();
     }
 }

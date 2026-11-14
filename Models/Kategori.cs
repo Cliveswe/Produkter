@@ -8,4 +8,7 @@ public class Kategori
 {
     public int KategoriId { get; set; }
     public string Namn { get; set; } = "";
+
+    //Navigation property for the many-to-many relationship with Produkt
+    public List<ProduktKategori> ProduktKategorier { get; set; } = new();
 }

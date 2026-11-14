@@ -11,6 +11,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Kategori> Kategorier => Set<Kategori>();
     public DbSet<ProduktKategori> ProduktKategorier => Set<ProduktKategori>();
     public DbSet<Produkt> Produkter => Set<Produkt>();
+    
     public DbSet<Bestallning> Bestallningar => Set<Bestallning>();
 
     protected override void OnConfiguring(DbContextOptionsBuilder options) => options

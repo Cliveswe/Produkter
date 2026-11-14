@@ -4,17 +4,14 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Produkter.Models;
 
-[Table("produkt")]
 public class Produkt
 {
-    [Key, Column("produkt_id")]
     public int ProduktId { get; set; }
-
-    [Column("namn")]
     public string Namn { get; set; } = "";
-
-    [Column("pris")]
     public decimal Pris { get; set; }
+    public int lagersaldo { get; set; }
 
-    public List<Recension> Recensioner { get; set; } = new();
-}
+    //Navigation property for the many-to-many relationship with Kategori
+    public ICollection<ProduktKategori> ProduktKategorier { get; set; } = new List<ProduktKategori>();
+    public ICollection<Recension> Recensioner { get; set; } = new List<Recension>();
+} 

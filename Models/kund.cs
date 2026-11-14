@@ -13,4 +13,7 @@ public class Kund
     public string Epost { get; set; } = null!;
     public string? Ort { get; set; }
     public DateTime Skapad { get; set; }
+
+    // Navigation property for the one-to-many relationship with Recension
+    public ICollection<Recension> Recensioner { get; set; } = new List<Recension>();
 }
