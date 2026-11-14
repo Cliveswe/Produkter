@@ -11,8 +11,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Kategori> Kategorier => Set<Kategori>();
     public DbSet<ProduktKategori> ProduktKategorier => Set<ProduktKategori>();
     public DbSet<Produkt> Produkter => Set<Produkt>();
-    
-    public DbSet<Bestallning> Bestallningar => Set<Bestallning>();
+
+    //public DbSet<Bestallning> Bestallningar => Set<Bestallning>();
+    //public DbSet<Bestallningsrad> Bestallningsradar => Set<Bestallningsrad>();
 
     protected override void OnConfiguring(DbContextOptionsBuilder options) => options
         .UseNpgsql(Environment.GetEnvironmentVariable("DATABASE_URL"))
