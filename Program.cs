@@ -67,37 +67,6 @@ public class Program
         // Execute database operations
         await kundService.GetAllKunderAsync();
 
-        //// Configure EF Core
-        //var options = new DbContextOptionsBuilder<AppDbContext>()
-        //    .UseNpgsql(connectionString)
-        //    .Options;
-
-        //await using AppDbContext db = new AppDbContext(options);
-
-        //// Test connection
-        //try
-        //{
-        //    Console.WriteLine("\nAttempting database connection...");
-
-        //    await db.Database.OpenConnectionAsync();
-
-        //    Console.WriteLine("Successfully connected to PostgreSQL!");
-
-        //    await db.Database.CloseConnectionAsync();
-        //}
-        //catch (Exception ex)
-        //{
-        //    Console.WriteLine("\nDatabase connection failed!");
-        //    Console.WriteLine(ex.ToString());
-        //}
-        //List<Kund> kunder = await db.Kunder.ToListAsync();
-        //Console.WriteLine(kunder.Count);
-        //foreach (var kund in kunder)
-        //{
-        //    Console.WriteLine(
-        //        $"{kund.KundId}: {kund.Fornamn} {kund.Efternamn} - {kund.Epost}"
-        //    );
-        //}
     }
 
     private static bool ValidateEnvironmentVariables(string? host, string? port, string? database, string? username, string? password)
