@@ -10,11 +10,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Recension> Recensioner => Set<Recension>();
     public DbSet<Kategori> Kategorier => Set<Kategori>();
     public DbSet<ProduktKategori> ProduktKategorier => Set<ProduktKategori>();
-    public DbSet<Produkt> Produkter => Set<Produkt>();
+    public DbSet<Produkt> Produkter => Set<Produkt>(); 
+    public DbSet<Bestallning> Bestallningar => Set<Bestallning>();
 
-    //protected override void OnConfiguring(DbContextOptionsBuilder options) => options
-    //    .UseNpgsql(Environment.GetEnvironmentVariable("DATABASE_URL"))
-    //    .LogTo(Console.WriteLine, Microsoft.Extensions.Logging.LogLevel.Information);
+    protected override void OnConfiguring(DbContextOptionsBuilder options) => options
+        .UseNpgsql(Environment.GetEnvironmentVariable("DATABASE_URL"))
+        .LogTo(Console.WriteLine, Microsoft.Extensions.Logging.LogLevel.Information);
 
 
     /// <summary>

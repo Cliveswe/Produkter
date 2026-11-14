@@ -7,12 +7,12 @@ namespace Produkter.Services;
 
 public class KundService(AppDbContext db)
 {
-    private readonly AppDbContext _db = db;
+    //private readonly AppDbContext _db = db;
 
     public async Task GetAllKunderAsync()
     {
         Console.WriteLine("\nFetching customers...");
-        await _db.Kunder.AsNoTracking()
+        await db.Kunder.AsNoTracking()
             .ToListAsync()
             .ContinueWith(task =>
             {

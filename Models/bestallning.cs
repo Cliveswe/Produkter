@@ -1,0 +1,14 @@
+﻿using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using System;
+using System.Collections.Generic;
+using System.Net.NetworkInformation;
+using System.Text;
+
+namespace Produkter.Models;
+
+public class Bestallning
+{
+    public int pkund_id { get; set; }
+    public DateTime bestalld { get; set; }
+    public string status { get; set; } = "ny";
+}
