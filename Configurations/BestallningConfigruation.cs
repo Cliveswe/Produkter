@@ -13,13 +13,17 @@ public class BestallningConfigruation : IEntityTypeConfiguration<Bestallning>
     {
         builder.ToTable("bestallning", table =>
         {
-         table.HasCheckConstraint(
-                "CK_Bestallning_Status",
-                "\"status\" IN ('ny', 'betald', 'skickad', 'avbruten')");
+            table.HasCheckConstraint(
+                   "CK_Bestallning_Status",
+                   "\"status\" IN ('ny', 'betald', 'skickad', 'avbruten')");
         });
 
         // Configure the primary key and properties
         builder.HasKey(b => b.bestallning_id);
+
+        builder.Property(b => b.bestallning_id)
+            .HasColumnName("bestallning_id")
+            .UseIdentityAlwaysColumn();
 
         // Configure the foreign key relationship with Kund
         builder.Property(b => b.kund_id)
@@ -29,13 +33,19 @@ public class BestallningConfigruation : IEntityTypeConfiguration<Bestallning>
         // Configure the properties for bestalld and status
         builder.Property(b => b.bestalld)
             .HasColumnName("bestalld")
-            .IsRequired()
             .HasColumnType("timestamp with time zone")
-            .HasDefaultValueSql("now()");
+            .HasDefaultValueSql("now()")
+            .IsRequired();
         builder.Property(b => b.status)
             .HasColumnName("status")
-            .IsRequired()
             .HasDefaultValue("ny")
-            .HasMaxLength(20);
+            .HasMaxLength(20)
+            .IsRequired();
+
+        // Configure the navigation property for Kund
+        builder.HasOne(b => b.Kund)
+            .WithMany(k => k.Bestallningar)
+            .HasForeignKey(b => b.kund_id)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
