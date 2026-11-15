@@ -14,6 +14,7 @@ public class Kund
     public string? Ort { get; set; }
     public DateTime Skapad { get; set; }
 
-    // Navigation property for the one-to-many relationship with Recension
+    // Navigation properties for the one-to-many relationships with Recension and Bestallning
     public ICollection<Recension> Recensioner { get; set; } = new List<Recension>();
+    public ICollection<Bestallning> Bestallningar { get; set; } = new List<Bestallning>();
 }

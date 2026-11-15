@@ -13,4 +13,6 @@ public class Bestallning
     public DateTime bestalld { get; set; }
     public string status { get; set; } = "ny";
 
+    // Navigation property for the many-to-one relationship with Kund
+    public Kund Kund { get; set; } = null!;
 }
