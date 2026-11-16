@@ -14,15 +14,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<ProduktKategori> ProduktKategorier => Set<ProduktKategori>();
     public DbSet<Recension> Recensioner => Set<Recension>();
 
-    protected override void OnConfiguring(DbContextOptionsBuilder options) => options
-        .UseNpgsql(Environment.GetEnvironmentVariable("DATABASE_URL"))
-        .LogTo(Console.WriteLine, Microsoft.Extensions.Logging.LogLevel.Information);
-
-
-    /// <summary>
-    /// Configures the customer entity and its database mapping.
-    /// </summary>
-    /// <param name="modelBuilder">The model being configured.</param>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
 

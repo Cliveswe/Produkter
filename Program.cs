@@ -1,10 +1,13 @@
 ﻿using DotNetEnv;
+using FluentNHibernate.Cfg.Db;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Npgsql;
 using Produkter.Data;
 using Produkter.Models;
 using Produkter.Services;
+using System.Data.Common;
 
 namespace Produkter;
 
@@ -20,36 +23,42 @@ public class Program
             return;
         }
 
-        // Read database settings
-        string? host, port, database, username, password;
-        ReadDatabaseSettings(out host, out port, out database, out username, out password);
+        string? host = Environment.GetEnvironmentVariable("DB_HOST");
+        string? port = Environment.GetEnvironmentVariable("DB_PORT");
+        string? database = Environment.GetEnvironmentVariable("DB_NAME");
+        string? username = Environment.GetEnvironmentVariable("DB_USER");
+        string? password = Environment.GetEnvironmentVariable("DB_PASSWORD");
 
-        // Validate environment variables
-        if (!ValidateEnvironmentVariables(host, port, database, username, password))
+        if (string.IsNullOrWhiteSpace(host) ||
+            string.IsNullOrWhiteSpace(database) ||
+            string.IsNullOrWhiteSpace(username) ||
+            string.IsNullOrWhiteSpace(password))
         {
+            Console.WriteLine("Missing required database environment variables!");
             return;
         }
 
-        Console.WriteLine($"Host: {host}");
-        Console.WriteLine($"Port: {port}");
-        Console.WriteLine($"Database: {database}");
-        Console.WriteLine($"Username: {username}");
-        Console.WriteLine("Password loaded: Yes");
+        int dbPort = string.IsNullOrWhiteSpace(port) ? 5432 : int.Parse(port);
 
         // Build connection string
-        string connectionString =
-            $"Host={host};" +
-            $"Port={port};" +
-            $"Database={database};" +
-            $"Username={username};" +
-            $"Password={password}";
+        NpgsqlConnectionStringBuilder connectionString = new NpgsqlConnectionStringBuilder
+        {
+            Host = host,
+            Port = dbPort,
+            Database = database,
+            Username = username,
+            Password = password
+        };
 
         // Configure dependency injection
         HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
 
         // One DbContext instance per scope
         builder.Services.AddDbContext<AppDbContext>(options =>
-            options.UseNpgsql(connectionString));
+        {
+            options.UseNpgsql(connectionString.ConnectionString);
+            options.LogTo(Console.WriteLine, Microsoft.Extensions.Logging.LogLevel.Information);
+        });
 
         // One service instance per scope
         builder.Services.AddScoped<KundService>();
@@ -84,14 +93,6 @@ public class Program
         return true;
     }
 
-    private static void ReadDatabaseSettings(out string? host, out string? port, out string? database, out string? username, out string? password)
-    {
-        host = Environment.GetEnvironmentVariable("DB_HOST");
-        port = Environment.GetEnvironmentVariable("DB_PORT");
-        database = Environment.GetEnvironmentVariable("DB_NAME");
-        username = Environment.GetEnvironmentVariable("DB_USER");
-        password = Environment.GetEnvironmentVariable("DB_PASSWORD");
-    }
 
     private static bool LoadEnvironmentVariables()
     {
