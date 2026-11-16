@@ -27,6 +27,7 @@ public class ProduktConfiguration : IEntityTypeConfiguration<Produkt>
             .HasColumnName("produkt_id")
             .UseIdentityAlwaysColumn();      
         builder.Property(p => p.Namn)
+            .HasColumnName("namn")
             .HasMaxLength(100)
             .IsRequired();
         builder.Property(p => p.Pris)

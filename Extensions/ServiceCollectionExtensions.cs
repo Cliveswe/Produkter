@@ -23,7 +23,9 @@ public static class ServiceCollectionExtensions
                 Microsoft.Extensions.Logging.LogLevel.Information);
         });
 
+        // Register application services
         services.AddScoped<KundService>();
+        services.AddScoped<ProduktService>();
 
         return services;
     }

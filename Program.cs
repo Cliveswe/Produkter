@@ -39,5 +39,22 @@ public class Program
         // Execute database operations
         await kundService.GetAllKunderAsync();
 
+        ProduktService produktService =
+            scope.ServiceProvider.GetRequiredService<ProduktService>();
+
+        List<Produkt> kampanjProdukter = await produktService.GetKompanjProdukterAsync();
+
+        foreach (Produkt produkt in kampanjProdukter)
+        {
+            double? snitt = produkt.Recensioner.Count > 0
+            ? produkt.Recensioner.Average(r => r.Betyg)
+            : null;
+
+            string snittText = snitt.HasValue ? snitt.Value.ToString("0.00") : "No reviews";
+
+            Console.WriteLine(
+                $"Produkt: {produkt.Namn} : {produkt.Recensioner.Count} recensioner, Snittbetyg: {snittText}");
+        }
+
     }
 }
