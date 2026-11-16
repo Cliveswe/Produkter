@@ -20,6 +20,11 @@ public class TestService(KundService kundService,
         int kundId = 1; // Replace with a valid customer ID from your database
         await TestBestallningarAsync(kundId);
 
+        await TestCreateBestallningAsync(kundId, new List<(int ProduktId, int Antal)>
+        {
+            (1, 2), // Replace with valid product IDs and quantities
+            (2, 1)
+        });
 
         Console.WriteLine("============== Tests completed ================");
     }
@@ -78,5 +83,24 @@ public class TestService(KundService kundService,
                 $"Status: {bestallning.Status}, " +
                 $"Total: {bestallning.Summa}");
         }
+    }
+
+
+    private async Task TestCreateBestallningAsync(int kundId, List<(int ProduktId, int Antal)> orderLines)
+    {
+        Console.WriteLine($"\n--- Test: Create Order for Customer: {kundId} ---");
+        var request = new NewBestallningDto
+        {
+            KundId = kundId,
+            Bestallningsrader = new List<NewBestallningsradDto>
+            {
+                new NewBestallningsradDto { ProduktId = orderLines[0].ProduktId, Antal = orderLines[0].Antal },
+                new NewBestallningsradDto { ProduktId = orderLines[1].ProduktId, Antal = orderLines[1].Antal }
+            }
+        };
+
+        int bestallningId = await bestallningService.CreateBestallningAsync(request);
+
+        Console.WriteLine($"Order created successfully with ID: {bestallningId}");
     }
 }
