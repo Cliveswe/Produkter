@@ -51,6 +51,6 @@ public class BestallningsradConfiguration : IEntityTypeConfiguration<Bestallning
         builder.HasOne(br => br.Produkt)
             .WithMany(p => p.Bestallningsrader)
             .HasForeignKey(br => br.produkt_id)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.NoAction);
     }
 }

@@ -33,7 +33,7 @@ public class ProduktConfiguration : IEntityTypeConfiguration<Produkt>
             .HasColumnName("pris")
             .HasPrecision(10, 2)
             .IsRequired();
-        builder.Property(p => p.lagersaldo)
+        builder.Property(p => p.Lagersaldo)
             .HasColumnName("lagersaldo")
             .HasDefaultValue(0)
             .IsRequired();

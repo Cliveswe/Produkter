@@ -10,7 +10,7 @@ public class Bestallning
 {
     public int bestallning_id { get; set; }
     public int kund_id { get; set; }
-    public DateTime bestalld { get; set; }
+    public DateTimeOffset bestalld { get; set; }
     public string status { get; set; } = "ny";
 
     // Navigation properties

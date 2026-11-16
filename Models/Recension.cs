@@ -11,7 +11,7 @@ public class Recension
     public int KundId { get; set; }
     public short Betyg { get; set; } //mapped to smallint in the PostgreSQL database
     public string? kommentar { get; set; } //nullable string, can be null if no comment is provided
-    public DateTime Skapad { get; set; } //mapped to timestamp with time zone in the PostgreSQL database
+    public DateTimeOffset Skapad { get; set; } //mapped to timestamp with time zone in the PostgreSQL database
 
     // Navigation property for the many-to-one relationship with Produkt
     public Produkt Produkt { get; set; } = null!;
