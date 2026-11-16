@@ -1,9 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Produkter.Models;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Produkter.Configurations;
 
@@ -32,7 +29,7 @@ public class KundConfiguration : IEntityTypeConfiguration<Kund>
             .IsUnique();
         builder.Property(k => k.Ort)
             .HasColumnName("ort")
-            .HasMaxLength(100);
+            .HasMaxLength(50);
         builder.Property(k => k.Skapad)
             .HasColumnName("skapad")
             .HasColumnType("timestamp with time zone")

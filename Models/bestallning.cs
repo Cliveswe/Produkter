@@ -1,17 +1,11 @@
-﻿using Microsoft.EntityFrameworkCore.Metadata.Internal;
-using System;
-using System.Collections.Generic;
-using System.Net.NetworkInformation;
-using System.Text;
-
-namespace Produkter.Models;
+﻿namespace Produkter.Models;
 
 public class Bestallning
 {
-    public int bestallning_id { get; set; }
-    public int kund_id { get; set; }
-    public DateTimeOffset bestalld { get; set; }
-    public string status { get; set; } = "ny";
+    public int Bestallning_id { get; set; }
+    public int Kund_id { get; set; }
+    public DateTimeOffset Bestalld { get; set; }
+    public string Status { get; set; } = "ny";
 
     // Navigation properties
     public Kund Kund { get; set; } = null!;

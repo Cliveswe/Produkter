@@ -1,8 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Runtime.CompilerServices;
-
-namespace Produkter.Models;
+﻿namespace Produkter.Models;
 public class Kund
 {
     public int KundId { get; set; }

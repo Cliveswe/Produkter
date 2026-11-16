@@ -1,9 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Produkter.Models;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Produkter.Configurations;
 
@@ -15,30 +12,32 @@ public class BestallningsradConfiguration : IEntityTypeConfiguration<Bestallning
         {
             table.HasCheckConstraint(
                 "CK_Bestallningsrad_Antal",
-                "\"antal\" >= 0");
+                "\"antal\" > 0");
             table.HasCheckConstraint(
                 "CK_Bestallningsrad_Styckpris",
-                "\"styckpris\" >= 0");
+                "\"styckpris\" > 0");
         });
 
         // Configure the primary key and properties. Primary key is a composite key consisting of bestallning_id and produkt_id
         builder.HasKey(br => new
         {
-            br.bestallning_id,
-            br.produkt_id
+            br.Bestallning_id,
+            br.Produkt_id
         });
-        // Configure the foreign key relationship with Bestallning
-        builder.Property(br => br.bestallningsrad_id)
-            .HasColumnName("bestallningsrad_id");
-        builder.Property(br => br.bestallning_id)
+
+        //
+        builder.Property(br => br.Bestallning_id)
             .HasColumnName("bestallning_id");
+        builder.Property(br => br.Produkt_id)
+            .HasColumnName("produkt_id");
+
 
         // Unit price and quantity properties.
-        builder.Property(br => br.styckpris)
+        builder.Property(br => br.Styckpris)
             .HasColumnName("styckpris")
-            .HasColumnType("decimal(10, 2)")
+            .HasPrecision(10, 2)
             .IsRequired();
-        builder.Property(br => br.antal)
+        builder.Property(br => br.Antal)
             .HasColumnName("antal")
             .HasColumnType("int")
             .IsRequired();
@@ -46,11 +45,11 @@ public class BestallningsradConfiguration : IEntityTypeConfiguration<Bestallning
         // Configure the foreign key relationship with bestallning and Produkt.
         builder.HasOne(br => br.Bestallning)
             .WithMany(b => b.Bestallningsrader)
-            .HasForeignKey(br => br.bestallning_id)
+            .HasForeignKey(br => br.Bestallning_id)
             .OnDelete(DeleteBehavior.Cascade);
         builder.HasOne(br => br.Produkt)
             .WithMany(p => p.Bestallningsrader)
-            .HasForeignKey(br => br.produkt_id)
+            .HasForeignKey(br => br.Produkt_id)
             .OnDelete(DeleteBehavior.NoAction);
     }
 }

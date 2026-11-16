@@ -1,8 +1,4 @@
-﻿
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-
-namespace Produkter.Models;
+﻿namespace Produkter.Models;
 public class Produkt
 {
     public int ProduktId { get; set; }

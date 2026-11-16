@@ -1,10 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Produkter.Models;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
 
 namespace Produkter.Configurations;
 
@@ -16,7 +12,7 @@ public class ProduktConfiguration : IEntityTypeConfiguration<Produkt>
         {
             table.HasCheckConstraint(
                 "CK_Produkt_Pris",
-                "\"pris\" >= 0");
+                "\"pris\" > 0");
             table.HasCheckConstraint(
                 "CK_Produkt_Lagersaldo",
                 "\"lagersaldo\" >= 0");

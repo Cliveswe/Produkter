@@ -1,8 +1,4 @@
-﻿using Microsoft.Extensions.DependencyInjection;
-using Produkter.Models;
-using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using Produkter.Models;
 
 namespace Produkter.Services;
 
