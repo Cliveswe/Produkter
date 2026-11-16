@@ -28,9 +28,9 @@ public class Program
         // Create a scope and resolve the service
         await using var scope = app.Services.CreateAsyncScope();
 
-        // request TestService, DI automatically creates its dependencies.
+        // Resolve the TestService and run all tests
         TestService testService = scope.ServiceProvider.GetRequiredService<TestService>();
-
+        await testService.RunAllTestsAsync();
 
     }
 }
