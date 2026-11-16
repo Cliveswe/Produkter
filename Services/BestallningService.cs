@@ -49,6 +49,14 @@ public class BestallningService(AppDbContext db)
 
             db.Bestallningar.Add(bestallning);
 
+            Console.WriteLine("--- ChangeTracker before first SaveChanges ---");
+
+            foreach (var entry in db.ChangeTracker.Entries())
+            {
+                Console.WriteLine(
+                    $"Entity: {entry.Entity.GetType().Name}, State: {entry.State}");
+            }
+
             // Save changes to generate the Bestallning_id for the new order
             await db.SaveChangesAsync();
 
@@ -97,6 +105,8 @@ public class BestallningService(AppDbContext db)
         {
             // Rollback the transaction in case of an error
             await transaction.RollbackAsync();
+            // Remove pending changes from the failed operation.
+            db.ChangeTracker.Clear();
             throw;
         }
     }

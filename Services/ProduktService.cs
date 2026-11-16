@@ -52,6 +52,19 @@ public class ProduktService(AppDbContext db)
         await using var transaction = await db.Database.BeginTransactionAsync();
         try
         {
+            // Check whether the product is already in the Kampanj category.
+            bool alreadyInKampanj = await db.ProduktKategorier
+                .AnyAsync(pk =>
+                    pk.ProduktId == produktId &&
+                    pk.KategoriId == kampanjId);
+
+            if (alreadyInKampanj)
+            {
+                Console.WriteLine("Product is already in the Kampanj category.");
+                await transaction.RollbackAsync();
+                return;
+            }
+
             // Update the product's price by multiplying it with the factor
             int numberOfproduktsUpdated = await db.Produkter
                 .Where(p => p.ProduktId == produktId)
@@ -83,6 +96,10 @@ public class ProduktService(AppDbContext db)
         {
             Console.WriteLine($"Error adding product to kampanj: {ex.Message}");
             await transaction.RollbackAsync();
+
+            // Remove pending changes from the failed operation.
+            db.ChangeTracker.Clear();
+            throw; // Rethrow the exception to be handled by the caller
         }
     }
 }
