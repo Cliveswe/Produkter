@@ -2,9 +2,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Produkter.Data;
 using Produkter.Services;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Produkter.Extensions;
 
@@ -26,6 +23,7 @@ public static class ServiceCollectionExtensions
         // Register application services
         services.AddScoped<KundService>();
         services.AddScoped<ProduktService>();
+        services.AddScoped<BestallningService>();
 
         services.AddScoped<TestService>();
         return services;

@@ -1,9 +1,11 @@
 ﻿using Produkter.Models;
+using Produkter.Shared.Dto;
 
 namespace Produkter.Services;
 
 public class TestService(KundService kundService,
-    ProduktService produktService)
+    ProduktService produktService,
+    BestallningService bestallningService)
 {
     public async Task RunAllTestsAsync()
     {
@@ -11,7 +13,13 @@ public class TestService(KundService kundService,
 
         await TestKunderAsync();
         await TestKanpanjProdukterAsync();
-        await TestAddProduktToKanpanjAsync();
+
+        int produktIdToAddToKampanj = 1; // Replace with a valid product ID from your database
+        await TestAddProduktToKanpanjAsync(produktIdToAddToKampanj);
+
+        int kundId = 1; // Replace with a valid customer ID from your database
+        await TestBestallningarAsync(kundId);
+
 
         Console.WriteLine("============== Tests completed ================");
     }
@@ -40,16 +48,35 @@ public class TestService(KundService kundService,
         }
     }
 
-    private async Task TestAddProduktToKanpanjAsync()
+    private async Task TestAddProduktToKanpanjAsync(int produktIdToAddToKampanj)
     {
-        Console.WriteLine("\n--- Test: Add Product to Kampanj Category ---");
-
-        int produktIdToAddToKampanj = 1; // Example product ID to add to the "kampanj" category
+        Console.WriteLine($"\n--- Test: Add Product: {produktIdToAddToKampanj} to Kampanj Category ---");
 
         await produktService.AddProduktToKanpanjAsync(produktIdToAddToKampanj);
 
         Console.WriteLine($"Produkt with ID {produktIdToAddToKampanj} added to the 'kampanj' category and price updated.");
+    }
 
+    private async Task TestBestallningarAsync(int kundId)
+    {
+        Console.WriteLine($"\n--- Test: Get Customer: {kundId} Orders ---");
 
+        List<BestallningSummaryDto> bestallningar = await bestallningService
+            .GetBestallningSummariesAsync(kundId);
+
+        if (bestallningar.Count == 0)
+        {
+            Console.WriteLine($"No orders found for customer ID {kundId}.");
+            return;
+        }
+
+        foreach (var bestallning in bestallningar)
+        {
+            Console.WriteLine(
+                $"Order ID: {bestallning.BestallningId}, " +
+                $"Date: {bestallning.BestallningDatum}, " +
+                $"Status: {bestallning.Status}, " +
+                $"Total: {bestallning.Summa}");
+        }
     }
 }
