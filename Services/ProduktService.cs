@@ -1,10 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using NHibernate.Id.Insert;
 using Produkter.Data;
 using Produkter.Models;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Produkter.Services;
 

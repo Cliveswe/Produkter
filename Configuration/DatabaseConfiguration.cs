@@ -1,5 +1,4 @@
-﻿
-using DotNetEnv;
+﻿using DotNetEnv;
 using Npgsql;
 
 namespace Produkter.Configuration;
