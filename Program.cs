@@ -1,5 +1,4 @@
 ﻿using DotNetEnv;
-using FluentNHibernate.Cfg.Db;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -9,7 +8,6 @@ using Produkter.Data;
 using Produkter.Extensions;
 using Produkter.Models;
 using Produkter.Services;
-using System.Data.Common;
 
 namespace Produkter;
 

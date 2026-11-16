@@ -10,11 +10,11 @@ public static class DatabaseConfiguration
     {
         LoadEnvironmentVariables();
 
-        string? host = Environment.GetEnvironmentVariable("DB_HOST");
-        string? port = Environment.GetEnvironmentVariable("DB_PORT");
-        string? database = Environment.GetEnvironmentVariable("DB_NAME");
-        string? username = Environment.GetEnvironmentVariable("DB_USER");
-        string? password = Environment.GetEnvironmentVariable("DB_PASSWORD");
+        string host = GetRequiredSettings("DB_HOST");
+        string port = GetRequiredSettings("DB_PORT");
+        string database = GetRequiredSettings("DB_NAME");
+        string username = GetRequiredSettings("DB_USER");
+        string password = GetRequiredSettings("DB_PASSWORD");
 
         ValidateSettings(host, database, username, password);
 
@@ -32,6 +32,14 @@ public static class DatabaseConfiguration
         };
 
         return connectionString.ConnectionString;
+    }
+
+    private static string GetRequiredSettings(string name)
+    {
+        return Environment.GetEnvironmentVariable(name)
+            ?? throw new InvalidOperationException(
+                $"Missing required database environment variable: {name}"
+                );
     }
 
     private static void LoadEnvironmentVariables()
