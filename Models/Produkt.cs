@@ -11,7 +11,8 @@ public class Produkt
     public decimal Pris { get; set; }
     public int lagersaldo { get; set; }
 
-    //Navigation property for the many-to-many relationship with Kategori
+    // Navigation properties
     public ICollection<ProduktKategori> ProduktKategorier { get; set; } = new List<ProduktKategori>();
     public ICollection<Recension> Recensioner { get; set; } = new List<Recension>();
+    public ICollection<Bestallningsrad> Bestallningsrader { get; set; } = new List<Bestallningsrad>();
 } 

@@ -10,5 +10,5 @@ public class Kategori
     public string Namn { get; set; } = "";
 
     //Navigation property for the many-to-many relationship with Produkt
-    public List<ProduktKategori> ProduktKategorier { get; set; } = new();
+    public ICollection<ProduktKategori> ProduktKategorier { get; set; } = new List<ProduktKategori>();
 }
