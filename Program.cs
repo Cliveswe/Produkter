@@ -56,5 +56,8 @@ public class Program
                 $"Produkt: {produkt.Namn} : {produkt.Recensioner.Count} recensioner, Snittbetyg: {snittText}");
         }
 
+        int produktIdToAddToKampanj = 1; // Example product ID to add to the "kampanj" category
+        await produktService.AddProduktToKanpanjAsync(produktIdToAddToKampanj);
+        Console.WriteLine($"Produkt with ID {produktIdToAddToKampanj} added to the 'kampanj' category and price updated.");
     }
 }
