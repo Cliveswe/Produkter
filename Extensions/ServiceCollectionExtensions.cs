@@ -27,6 +27,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<KundService>();
         services.AddScoped<ProduktService>();
 
+        services.AddScoped<TestService>();
         return services;
     }
 }

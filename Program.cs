@@ -1,12 +1,7 @@
-﻿using DotNetEnv;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Npgsql;
 using Produkter.Configuration;
-using Produkter.Data;
 using Produkter.Extensions;
-using Produkter.Models;
 using Produkter.Services;
 
 namespace Produkter;
@@ -33,31 +28,9 @@ public class Program
         // Create a scope and resolve the service
         await using var scope = app.Services.CreateAsyncScope();
 
-        KundService kundService =
-            scope.ServiceProvider.GetRequiredService<KundService>();
+        // request TestService, DI automatically creates its dependencies.
+        TestService testService = scope.ServiceProvider.GetRequiredService<TestService>();
 
-        // Execute database operations
-        await kundService.GetAllKunderAsync();
 
-        ProduktService produktService =
-            scope.ServiceProvider.GetRequiredService<ProduktService>();
-
-        List<Produkt> kampanjProdukter = await produktService.GetKompanjProdukterAsync();
-
-        foreach (Produkt produkt in kampanjProdukter)
-        {
-            double? snitt = produkt.Recensioner.Count > 0
-            ? produkt.Recensioner.Average(r => r.Betyg)
-            : null;
-
-            string snittText = snitt.HasValue ? snitt.Value.ToString("0.00") : "No reviews";
-
-            Console.WriteLine(
-                $"Produkt: {produkt.Namn} : {produkt.Recensioner.Count} recensioner, Snittbetyg: {snittText}");
-        }
-
-        int produktIdToAddToKampanj = 1; // Example product ID to add to the "kampanj" category
-        await produktService.AddProduktToKanpanjAsync(produktIdToAddToKampanj);
-        Console.WriteLine($"Produkt with ID {produktIdToAddToKampanj} added to the 'kampanj' category and price updated.");
     }
 }
