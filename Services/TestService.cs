@@ -1,5 +1,6 @@
 ﻿using Produkter.Models;
 using Produkter.Shared.Dto;
+using Produkter.Extensions;
 
 namespace Produkter.Services;
 
@@ -9,7 +10,7 @@ public class TestService(KundService kundService,
 {
     public async Task RunAllTestsAsync()
     {
-        Console.WriteLine("============== Running all tests ==============");
+        "Running all tests".WriteSection();
 
         await TestKunderAsync();
         await TestKampanjProdukterAsync();
@@ -26,17 +27,17 @@ public class TestService(KundService kundService,
             (2, 1) // 2 is a Trådlös mus 1 is its quantity
         });
 
-        Console.WriteLine("============== Tests completed ================");
+        "Tests completed".WriteSection();
     }
 
     private async Task TestKunderAsync()
     {
-        Console.WriteLine("\n--- Test: Get All Customers ---");
+        "Get All Customers".WriteInfo();
         await kundService.GetAllKunderAsync();
     }
     private async Task TestKampanjProdukterAsync()
     {
-        Console.WriteLine("\n--- Test: Get Kampanj Products and Reviews ---");
+        "Get Kampanj Products and Reviews".WriteInfo();
 
         List<Produkt> kampanjProdukter = await produktService.GetKampanjProdukterAsync();
 
@@ -55,40 +56,47 @@ public class TestService(KundService kundService,
 
     private async Task TestAddProduktToKampanjAsync(int produktIdToAddToKampanj)
     {
-        Console.WriteLine($"\n--- Test: Add Product: {produktIdToAddToKampanj} to Kampanj Category ---");
+        $"Add Product: {produktIdToAddToKampanj} to Kampanj Category".WriteInfo();
 
-        await produktService.AddProduktToKanpanjAsync(produktIdToAddToKampanj);
+        bool added = await produktService.AddProduktToKampanjAsync(produktIdToAddToKampanj);
 
-        Console.WriteLine($"Produkt with ID {produktIdToAddToKampanj} added to the 'kampanj' category and price updated.");
+        if (added)
+        {
+            $"Product with ID {produktIdToAddToKampanj} added to the 'kampanj' category and price updated.".WriteSuccess();
+        }
+        else
+        {
+            $"Product {produktIdToAddToKampanj} was already in Kampanj. No changes were made.".WriteWarning();
+        }
     }
 
     private async Task TestBestallningarAsync(int kundId)
     {
-        Console.WriteLine($"\n--- Test: Get Customer: {kundId} Orders ---");
+        $"Get Customer: {kundId} Orders".WriteInfo();
 
         List<BestallningSummaryDto> bestallningar = await bestallningService
             .GetBestallningSummariesAsync(kundId);
 
         if (bestallningar.Count == 0)
         {
-            Console.WriteLine($"No orders found for customer ID {kundId}.");
+            $"No orders found for customer ID {kundId}.".WriteWarning();
             return;
         }
 
         foreach (BestallningSummaryDto bestallning in bestallningar)
         {
-            Console.WriteLine(
-                $"Order ID: {bestallning.BestallningId}, " +
+            string bestallningInfo = $"Order ID: {bestallning.BestallningId}, " +
                 $"Date: {bestallning.BestallningDatum}, " +
-                $"Status: {bestallning.Status}, " +
-                $"Total: {bestallning.Summa}");
+                $"Status: {bestallning.Status}," +
+                $" Total: {bestallning.Summa}";
+            bestallningInfo.WriteInfo();
         }
     }
 
 
     private async Task TestCreateBestallningAsync(int kundId, List<(int ProduktId, int Antal)> orderLines)
     {
-        Console.WriteLine($"\n--- Test: Create Order for Customer: {kundId} ---");
+        $"Create Order for Customer: {kundId}".WriteInfo();
         NewBestallningDto request = new NewBestallningDto
         {
             KundId = kundId,
@@ -103,13 +111,13 @@ public class TestService(KundService kundService,
         {
             int bestallningId = await bestallningService.CreateBestallningAsync(request);
 
-            Console.WriteLine($"Order created successfully with ID: {bestallningId}");
+            $"Order created successfully with ID: {bestallningId}".WriteSuccess();
         }
-        catch (Exception ex)
+        catch (InvalidOperationException ex)
         {
-            Console.WriteLine("EXPECTED FAILURE TEST:");
-            Console.WriteLine(ex.Message);
-            Console.WriteLine("Order creation failed as expected.");
+            "EXPECTED FAILURE TEST:".WriteWarning();
+            ex.Message.WriteError();
+            "Order creation failed as expected.".WriteInfo();
         }
     }
 }

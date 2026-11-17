@@ -38,7 +38,7 @@ public class ProduktService(AppDbContext db)
     /// </summary>
     /// <param name="produktId">The ID of the product to update and add to the Kampanj category.</param>
     /// <returns>A task that represents the asynchronous operation.</returns>
-    public async Task AddProduktToKanpanjAsync(int produktId)
+    public async Task<bool> AddProduktToKampanjAsync(int produktId)
     {
         decimal factor = 0.8m; // 20% reduction
 
@@ -62,7 +62,7 @@ public class ProduktService(AppDbContext db)
             {
                 Console.WriteLine("Product is already in the Kampanj category.");
                 await transaction.RollbackAsync();
-                return;
+                return false;
             }
 
             // Update the product's price by multiplying it with the factor
@@ -91,6 +91,8 @@ public class ProduktService(AppDbContext db)
             // Save changes and commit transaction
             await db.SaveChangesAsync();
             await transaction.CommitAsync();
+            
+            return true;
         }
         catch (Exception ex)
         {
