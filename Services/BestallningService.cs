@@ -49,9 +49,6 @@ public class BestallningService(AppDbContext db)
 
             db.Bestallningar.Add(bestallning);
 
-            //TODO: rempove this line after testing, it's only for diagnostic purposes
-            DiagnosticOfBestallning();// Display the state of the ChangeTracker before saving changes
-
             // Save changes to generate the Bestallning_id for the new order
             await db.SaveChangesAsync();
 
@@ -105,20 +102,6 @@ public class BestallningService(AppDbContext db)
             db.ChangeTracker.Clear();
             Console.WriteLine("TRANSACTION ROLLBACK COMPLETED.");
             throw;
-        }
-    }
-
-    /// <summary>
-    /// Writes the tracked entities and their states to the console.
-    /// </summary>
-    private void DiagnosticOfBestallning()
-    {
-        Console.WriteLine("--- Diagnostic: \"ChangeTracker\" before first SaveChanges ---");
-
-        foreach (EntityEntry entry in db.ChangeTracker.Entries())
-        {
-            Console.WriteLine(
-                $"Entity: {entry.Entity.GetType().Name}, State: {entry.State}");
         }
     }
 }
