@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Storage;
 using Produkter.Data;
 using Produkter.Models;
@@ -40,6 +41,7 @@ public class BestallningService(AppDbContext db)
         try
         {
             // Create a new order (Bestallning) based on the provided DTO
+            // Note: The database will generate the default value for Bestalld (current timestamp) and Status ("ny") automatically.
             Bestallning bestallning = new Bestallning
             {
                 Kund_id = request.KundId
@@ -47,13 +49,7 @@ public class BestallningService(AppDbContext db)
 
             db.Bestallningar.Add(bestallning);
 
-            Console.WriteLine("--- ChangeTracker before first SaveChanges ---");
-
-            foreach (var entry in db.ChangeTracker.Entries())
-            {
-                Console.WriteLine(
-                    $"Entity: {entry.Entity.GetType().Name}, State: {entry.State}");
-            }
+            DiagnosticOfBestallning();// Display the state of the ChangeTracker before saving changes
 
             // Save changes to generate the Bestallning_id for the new order
             await db.SaveChangesAsync();
@@ -73,7 +69,7 @@ public class BestallningService(AppDbContext db)
                     throw new InvalidOperationException($"Antal must be greater than zero for ProduktId {row.ProduktId}.");
                 }
 
-                if(produkt.Lagersaldo < row.Antal)
+                if (produkt.Lagersaldo < row.Antal)
                 {
                     throw new InvalidOperationException($"Not enough stock for ProduktId {row.ProduktId}. " +
                         $"Requested: {row.Antal}, Available: {produkt.Lagersaldo}.");
@@ -87,7 +83,7 @@ public class BestallningService(AppDbContext db)
                     Antal = row.Antal,
                     Styckpris = produkt.Pris
                 };
-                
+
                 db.Bestallningsradar.Add(bestallningsrad);
 
                 // Update the product's stock (Lagersaldo)
@@ -106,6 +102,20 @@ public class BestallningService(AppDbContext db)
             // Remove pending changes from the failed operation.
             db.ChangeTracker.Clear();
             throw;
+        }
+    }
+
+    /// <summary>
+    /// Writes the tracked entities and their states to the console.
+    /// </summary>
+    private void DiagnosticOfBestallning()
+    {
+        Console.WriteLine("--- Diagnostic: \"ChangeTracker\" before first SaveChanges ---");
+
+        foreach (EntityEntry entry in db.ChangeTracker.Entries())
+        {
+            Console.WriteLine(
+                $"Entity: {entry.Entity.GetType().Name}, State: {entry.State}");
         }
     }
 }
