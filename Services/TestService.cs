@@ -31,6 +31,7 @@ public class TestService(KundService kundService,
         await TestAddProduktToKampanjAsync(produktIdToAddToKampanj);
 
         int kundId = 1; // Replace with a valid customer ID from your database
+        
         await TestBestallningarAsync(kundId);
 
         await TestCreateBestallningAsync(kundId, new List<(int ProduktId, int Antal)>
@@ -38,6 +39,10 @@ public class TestService(KundService kundService,
             (1, 2), // 1 is a Laptop 14" 2 is its quantity
             (2, 1) // 2 is a Trådlös mus 1 is its quantity
         });
+
+        await TestGetBestallningarLazyAsync(kundId);
+
+        await TestGetBestallningarWithEagerLoadingAsync(kundId);
 
         "Tests completed".WriteSection();
     }
@@ -175,4 +180,45 @@ public class TestService(KundService kundService,
         }
 
     }
+
+    // get bestallningar for a kundId using GetBestallningarLazyAsync and log the results
+    private async Task TestGetBestallningarLazyAsync(int kundId)
+    {
+        $"GET CUSTOMER: {kundId} ORDERS LAZY".WriteInfo();
+        List<Bestallning> bestallningar = await bestallningService
+            .GetBestallningarLazyAsync(kundId);
+        if (bestallningar.Count == 0)
+        {
+            $"No orders found for customer ID {kundId}.".WriteWarning();
+            return;
+        }
+        foreach (Bestallning bestallning in bestallningar)
+        {
+            string bestallningInfo = $"Order ID: {bestallning.Bestallning_id}, " +
+                $"Date: {bestallning.Bestalld}, " +
+                $"Status: {bestallning.Status}";
+            bestallningInfo.WriteInfo();
+        }
+    }
+
+    // get bestallningar for a kundId using GetBestallningarWithEagerLoadingAsync and log the results
+    private async Task TestGetBestallningarWithEagerLoadingAsync(int kundId)
+    {
+        $"GET CUSTOMER: {kundId} ORDERS WITH EAGER LOADING".WriteInfo();
+        List<Bestallning> bestallningar = await bestallningService
+            .GetBestallningarWithEagerLoadingAsync(kundId);
+        if (bestallningar.Count == 0)
+        {
+            $"No orders found for customer ID {kundId}.".WriteWarning();
+            return;
+        }
+        foreach (Bestallning bestallning in bestallningar)
+        {
+            string bestallningInfo = $"Order ID: {bestallning.Bestallning_id}, " +
+                $"Date: {bestallning.Bestalld}, " +
+                $"Status: {bestallning.Status}";
+            bestallningInfo.WriteInfo();
+        }
+    }
+
 }

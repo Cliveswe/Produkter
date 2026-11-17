@@ -7,11 +7,6 @@ using Produkter.Shared.Dto;
 
 namespace Produkter.Services;
 
-/// <summary>
-/// Provides operations for retrieving customer order summaries and creating orders.
-/// </summary>
-/// <remarks>Order creation and inventory updates are performed within a database transaction.</remarks>
-/// <param name="db">The database context used to access and update orders, order lines, and products.</param>
 public class BestallningService(AppDbContext db)
 {
     /// <summary>
@@ -104,7 +99,7 @@ public class BestallningService(AppDbContext db)
             await transaction.CommitAsync();
             return bestallning.Bestallning_id;
         }
-        catch (Exception ex)
+        catch
         {
             // Rollback the transaction in case of an error
             await transaction.RollbackAsync();
@@ -112,5 +107,49 @@ public class BestallningService(AppDbContext db)
             db.ChangeTracker.Clear();
             throw;
         }
+    }
+
+
+    /// <summary>
+    /// Retrieves a customer's orders, ordered from most recent to oldest, including their order lines.
+    /// <Note> This produces a N +1 query pattern, which can be inefficient for large datasets.
+    /// </Note>
+    /// </summary>
+    /// <param name="kundId">The ID of the customer whose orders to retrieve.</param>
+    /// <returns>A task representing the asynchronous operation. The task result contains the customer's orders and their order
+    /// lines.</returns>
+    public async Task<List<Bestallning>> GetBestallningarLazyAsync(int kundId)
+    {
+        // Note: AsNoTracking/Include is not used here because we want to load related
+        // entities (Bestallningsradar) for each Bestallning.
+        List<Bestallning> bestallningar = await db.Bestallningar
+                    .Where(b => b.Kund_id == kundId)
+                    .OrderByDescending(b => b.Bestalld)
+                    .ToListAsync();
+        // Load related Bestallningsradar for each Bestallning.
+        // This is necessary because we are not using eager loading (Include) in the query above.
+        foreach (Bestallning bestallning in bestallningar)
+        {
+            await db.Entry(bestallning)
+                .Collection(b => b.Bestallningsrader)
+                .LoadAsync();
+        }
+        return bestallningar;
+    }
+
+    /// <summary>
+    /// Retrieves the customer's orders, ordered from most recent to oldest, with their order rows loaded.
+    /// </summary>
+    /// <param name="kundId">The identifier of the customer whose orders are retrieved.</param>
+    /// <returns>A task representing the asynchronous operation. The task result contains the customer's orders, including their
+    /// order rows.</returns>
+    public async Task<List<Bestallning>> GetBestallningarWithEagerLoadingAsync(int kundId)
+    {
+        return await db.Bestallningar
+            .AsNoTracking()
+            .Where(b => b.Kund_id == kundId)
+            .OrderByDescending(b => b.Bestalld)
+            .Include(b => b.Bestallningsrader) // Eagerly load related Bestallningsradar
+            .ToListAsync();
     }
 }
