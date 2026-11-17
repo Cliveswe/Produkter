@@ -7,8 +7,19 @@ using System.Text;
 
 namespace Produkter.Configurations;
 
+/// <summary>
+/// Configures the database mapping for <see cref="Recension"/> entities.
+/// </summary>
+/// <remarks>Reviews are stored in the <c>recension</c> table. Ratings must be between 1 and 5, and each customer
+/// can review a product only once.</remarks>
 public class RecensionConfiguration : IEntityTypeConfiguration<Recension>
 {
+    /// <summary>
+    /// Configures the entity mapping for <see cref="Recension"/>.
+    /// </summary>
+    /// <remarks>Reviews are stored in the <c>recension</c> table. The rating must be between 1 and 5, and
+    /// each customer can review a product only once.</remarks>
+    /// <param name="builder">The builder used to configure the entity mapping.</param>
     public void Configure(EntityTypeBuilder<Recension> builder)
     {
         builder.ToTable("recension", table =>

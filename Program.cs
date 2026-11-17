@@ -10,7 +10,7 @@ public class Program
 {
     public static async Task Main(string[] args)
     {
-        Console.WriteLine("Starting application...");
+        "Starting application...".WriteSection();
 
         // Load environment variables from .env file
         string connectionString = DatabaseConfiguration.GetConnectionString();

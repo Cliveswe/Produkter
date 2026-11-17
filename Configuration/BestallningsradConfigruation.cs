@@ -4,8 +4,17 @@ using Produkter.Models;
 
 namespace Produkter.Configurations;
 
+/// <summary>
+/// Configures the entity mapping for order rows.
+/// </summary>
+/// <remarks>Defines a composite key and order and product relationships. Quantity and unit price must be greater
+/// than zero.</remarks>
 public class BestallningsradConfiguration : IEntityTypeConfiguration<Bestallningsrad>
 {
+    /// <summary>
+    /// Configures the entity mapping for order rows.
+    /// </summary>
+    /// <param name="builder">The builder used to configure the order-row entity.</param>
     public void Configure(EntityTypeBuilder<Bestallningsrad> builder)
     {
         builder.ToTable("bestallningsrad", table =>

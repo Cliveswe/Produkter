@@ -7,8 +7,15 @@ using System.Text;
 
 namespace Produkter.Configurations;
 
+/// <summary>
+/// Configures the entity mapping for the many-to-many relationship between products and categories.
+/// </summary>
 public class ProduktKategoriConfiguration : IEntityTypeConfiguration<ProduktKategori>
 {
+    /// <summary>
+    /// Configures the product-category join entity.
+    /// </summary>
+    /// <param name="builder">The entity type builder to configure.</param>
     public void Configure(EntityTypeBuilder<ProduktKategori> builder)
     {
         builder.ToTable("produkt_kategori");

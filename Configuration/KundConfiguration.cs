@@ -4,8 +4,19 @@ using Produkter.Models;
 
 namespace Produkter.Configurations;
 
+/// <summary>
+/// Configures the entity mapping for customers.
+/// </summary>
+/// <remarks>Maps the entity to the <c>kund</c> table. Email addresses are unique, and the creation timestamp
+/// defaults to the current time.</remarks>
 public class KundConfiguration : IEntityTypeConfiguration<Kund>
 {
+    /// <summary>
+    /// Configures the entity mapping for customers.
+    /// </summary>
+    /// <remarks>Maps the entity to the <c>kund</c> table. Email addresses are unique, and the creation
+    /// timestamp defaults to the current time.</remarks>
+    /// <param name="builder">The builder used to configure the <see cref="Kund"/> entity.</param>
     public void Configure(EntityTypeBuilder<Kund> builder)
     {
         builder.ToTable("kund");

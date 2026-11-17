@@ -4,8 +4,18 @@ using Produkter.Models;
 
 namespace Produkter.Configurations;
 
+/// <summary>
+/// Configures the database mapping for the Produkt entity.
+/// </summary>
+/// <remarks>Maps the entity to the produkt table and requires a positive price and a nonnegative stock
+/// quantity.</remarks>
 public class ProduktConfiguration : IEntityTypeConfiguration<Produkt>
 {
+    /// <summary>
+    /// Configures the database mapping for a product entity.
+    /// </summary>
+    /// <remarks>The database requires a positive price and a nonnegative stock quantity.</remarks>
+    /// <param name="builder">The builder used to configure the product entity.</param>
     public void Configure(EntityTypeBuilder<Produkt> builder)
     {
         builder.ToTable("produkt", table =>

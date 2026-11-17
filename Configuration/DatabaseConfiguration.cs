@@ -3,8 +3,19 @@ using Npgsql;
 
 namespace Produkter.Configuration;
 
+/// <summary>
+/// Provides configuration for creating a PostgreSQL connection string from environment variables.
+/// </summary>
+/// <remarks>Loads settings from the `.env` file in the current working directory. Uses port 5432 when `DB_PORT`
+/// is blank.</remarks>
 public static class DatabaseConfiguration
 {
+    /// <summary>
+    /// Creates a PostgreSQL connection string from environment variables.
+    /// </summary>
+    /// <remarks>Loads environment variables and validates the database settings. Uses port 5432 when the
+    /// configured port is blank.</remarks>
+    /// <returns>A connection string containing the database host, port, name, username, and password.</returns>
     public static string GetConnectionString()
     {
         LoadEnvironmentVariables();
@@ -33,6 +44,12 @@ public static class DatabaseConfiguration
         return connectionString.ConnectionString;
     }
 
+    /// <summary>
+    /// Gets the value of a required environment variable.
+    /// </summary>
+    /// <param name="name">The name of the environment variable.</param>
+    /// <returns>The environment variable's value.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when the environment variable is not set.</exception>
     private static string GetRequiredSettings(string name)
     {
         return Environment.GetEnvironmentVariable(name)
@@ -41,6 +58,10 @@ public static class DatabaseConfiguration
                 );
     }
 
+    /// <summary>
+    /// Loads environment variables from the `.env` file in the current working directory.
+    /// </summary>
+    /// <exception cref="FileNotFoundException">The `.env` file does not exist in the current working directory.</exception>
     private static void LoadEnvironmentVariables()
     {
         string envPath = Path.Combine(
@@ -57,6 +78,14 @@ public static class DatabaseConfiguration
         Env.Load(envPath);
     }
 
+    /// <summary>
+    /// Validates that all required database settings are provided.
+    /// </summary>
+    /// <param name="host">The database server host.</param>
+    /// <param name="database">The database name.</param>
+    /// <param name="username">The database username.</param>
+    /// <param name="password">The database password.</param>
+    /// <exception cref="InvalidOperationException">Thrown when any setting is null, empty, or consists only of white-space characters.</exception>
     private static void ValidateSettings(
         string? host,
         string? database,

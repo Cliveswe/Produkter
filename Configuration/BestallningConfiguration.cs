@@ -4,8 +4,16 @@ using Produkter.Models;
 
 namespace Produkter.Configurations;
 
+/// <summary>
+/// Configures the database mapping for <see cref="Bestallning"/> entities.
+/// </summary>
 public class BestallningConfiguration : IEntityTypeConfiguration<Bestallning>
 {
+    /// <summary>
+    /// Configures the table mapping, key, properties, constraints, and customer relationship for a <see
+    /// cref="Bestallning"/> entity.
+    /// </summary>
+    /// <param name="builder">The builder for the <see cref="Bestallning"/> entity.</param>
     public void Configure(EntityTypeBuilder<Bestallning> builder)
     {
         builder.ToTable("bestallning", table =>
