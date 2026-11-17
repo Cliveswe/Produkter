@@ -42,8 +42,7 @@ public class BestallningService(AppDbContext db)
             // Create a new order (Bestallning) based on the provided DTO
             Bestallning bestallning = new Bestallning
             {
-                Kund_id = request.KundId,
-                Bestalld = DateTimeOffset.UtcNow
+                Kund_id = request.KundId
             };
 
             db.Bestallningar.Add(bestallning);

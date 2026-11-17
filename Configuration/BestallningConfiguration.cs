@@ -32,6 +32,7 @@ public class BestallningConfiguration : IEntityTypeConfiguration<Bestallning>
             .HasColumnName("bestalld")
             .HasColumnType("timestamp with time zone")
             .HasDefaultValueSql("now()")
+            .ValueGeneratedOnAdd()
             .IsRequired();
         builder.Property(b => b.Status)
             .HasColumnName("status")
