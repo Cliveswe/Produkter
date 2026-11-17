@@ -43,8 +43,7 @@ public class BestallningService(AppDbContext db)
             Bestallning bestallning = new Bestallning
             {
                 Kund_id = request.KundId,
-                Bestalld = DateTimeOffset.UtcNow,
-                Status = "ny"
+                Bestalld = DateTimeOffset.UtcNow
             };
 
             db.Bestallningar.Add(bestallning);

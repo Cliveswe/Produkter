@@ -22,8 +22,8 @@ public class TestService(KundService kundService,
 
         await TestCreateBestallningAsync(kundId, new List<(int ProduktId, int Antal)>
         {
-            (1, 2), // Replace with valid product IDs and quantities
-            (2, 1)
+            (1, 2), // 1 is a Laptop 14" 2 is its quantity
+            (2, 1) // 2 is a Trådlös mus 1 is its quantity
         });
 
         Console.WriteLine("============== Tests completed ================");
@@ -75,7 +75,7 @@ public class TestService(KundService kundService,
             return;
         }
 
-        foreach (var bestallning in bestallningar)
+        foreach (BestallningSummaryDto bestallning in bestallningar)
         {
             Console.WriteLine(
                 $"Order ID: {bestallning.BestallningId}, " +
@@ -89,7 +89,7 @@ public class TestService(KundService kundService,
     private async Task TestCreateBestallningAsync(int kundId, List<(int ProduktId, int Antal)> orderLines)
     {
         Console.WriteLine($"\n--- Test: Create Order for Customer: {kundId} ---");
-        var request = new NewBestallningDto
+        NewBestallningDto request = new NewBestallningDto
         {
             KundId = kundId,
             Bestallningsrader = new List<NewBestallningsradDto>
