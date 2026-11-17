@@ -9,8 +9,7 @@ public class ProduktService(AppDbContext db)
     /// <summary>
     /// Retrieves products in the Kampanj category, including their reviews.
     /// </summary>
-    /// <returns>A task representing the asynchronous operation. The task result contains the products in the Kampanj category,
-    /// including their reviews.</returns>
+    /// <returns>A task that represents the asynchronous operation. The task result contains the products in the Kampanj category.</returns>
     public async Task<List<Produkt>> GetKampanjProdukterAsync()
     {
         //Find the category ID for "kampanj"
@@ -26,17 +25,17 @@ public class ProduktService(AppDbContext db)
                 pk.ProduktId == p.ProduktId &&
                 pk.KategoriId == kampanjId
             ))
-            .Include(p => p.Recensioner)
+            .Include(p => p.Recensioner) //Eager loading to memory.
             .ToListAsync();
 
         return kampanjProdukter;
     }
 
     /// <summary>
-    /// Reduces the product's price by 20% and adds it to the Kampanj category.
+    /// Adds a product to the Kampanj category and reduces its price by 20%.
     /// </summary>
-    /// <param name="produktId">The ID of the product to update and add to the Kampanj category.</param>
-    /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <param name="produktId">The ID of the product to add to the Kampanj category.</param>
+    /// <returns>true if the product is added; otherwise, false if it is already in the Kampanj category.</returns>
     public async Task<bool> AddProduktToKampanjAsync(int produktId)
     {
         decimal factor = 0.8m; // 20% reduction
