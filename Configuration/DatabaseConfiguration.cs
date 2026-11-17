@@ -11,23 +11,26 @@ namespace Produkter.Configuration;
 public static class DatabaseConfiguration
 {
     /// <summary>
-    /// Creates a PostgreSQL connection string from environment variables.
+    /// Builds a database connection string from environment variables.
     /// </summary>
-    /// <remarks>Loads environment variables and validates the database settings. Uses port 5432 when the
-    /// configured port is blank.</remarks>
+    /// <remarks>Requires <c>DB_HOST</c>, <c>DB_NAME</c>, <c>DB_USER</c>, and <c>DB_PASSWORD</c>. Uses port
+    /// 5432 when <c>DB_PORT</c> is unset or empty.</remarks>
     /// <returns>A connection string containing the database host, port, name, username, and password.</returns>
     public static string GetConnectionString()
     {
         LoadEnvironmentVariables();
 
+        // Port is different for users and if it is not set, we will use the default port 5432
+        string? port = Environment.GetEnvironmentVariable("DB_PORT");
+        
         string host = GetRequiredSettings("DB_HOST");
-        string port = GetRequiredSettings("DB_PORT");
         string database = GetRequiredSettings("DB_NAME");
         string username = GetRequiredSettings("DB_USER");
         string password = GetRequiredSettings("DB_PASSWORD");
 
         ValidateSettings(host, database, username, password);
 
+        // Use default port 5432 if DB_PORT is not set or is empty
         int dbPort = string.IsNullOrWhiteSpace(port)
             ? 5432
             : int.Parse(port);

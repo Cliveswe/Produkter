@@ -24,8 +24,8 @@ public class Program
         // Build the application
         using IHost app = builder.Build();
 
-        // request KundService, DI automatically creates its AppDbContext dependency.
-        // Create a scope and resolve the service
+        // Resolve TestService. DI creates its required service dependencies
+        // and the shared scoped AppDbContext.
         await using var scope = app.Services.CreateAsyncScope();
 
         // Resolve the TestService and run all tests
