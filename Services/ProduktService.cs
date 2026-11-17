@@ -11,11 +11,11 @@ public class ProduktService(AppDbContext db)
     /// </summary>
     /// <returns>A task representing the asynchronous operation. The task result contains the products in the Kampanj category,
     /// including their reviews.</returns>
-    public async Task<List<Produkt>> GetKompanjProdukterAsync()
+    public async Task<List<Produkt>> GetKampanjProdukterAsync()
     {
         Console.WriteLine("ProduktService initialized.");
         //Find the category ID for "kampanj"
-        int kanpanjId = await db.Kategorier
+        int kampanjId = await db.Kategorier
             .Where(k => k.Namn == "Kampanj")
             .Select(k => k.KategoriId)
             .SingleAsync();
@@ -25,7 +25,7 @@ public class ProduktService(AppDbContext db)
             .AsNoTracking()
             .Where(p => db.ProduktKategorier.Any(pk =>
                 pk.ProduktId == p.ProduktId &&
-                pk.KategoriId == kanpanjId
+                pk.KategoriId == kampanjId
             ))
             .Include(p => p.Recensioner)
             .ToListAsync();

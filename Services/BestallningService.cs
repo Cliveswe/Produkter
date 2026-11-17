@@ -49,13 +49,14 @@ public class BestallningService(AppDbContext db)
 
             db.Bestallningar.Add(bestallning);
 
+            //TODO: rempove this line after testing, it's only for diagnostic purposes
             DiagnosticOfBestallning();// Display the state of the ChangeTracker before saving changes
 
             // Save changes to generate the Bestallning_id for the new order
             await db.SaveChangesAsync();
 
             // Process each order line (Bestallningsrad) in the request
-            foreach (var row in request.Bestallningsrader)
+            foreach (NewBestallningsradDto row in request.Bestallningsrader)
             {
                 // Retrieve the product from the database
                 Produkt? produkt = await db
@@ -95,12 +96,14 @@ public class BestallningService(AppDbContext db)
             await transaction.CommitAsync();
             return bestallning.Bestallning_id;
         }
-        catch
+        catch (Exception ex)
         {
+            Console.WriteLine($"Order creation failed: {ex.Message}");
             // Rollback the transaction in case of an error
             await transaction.RollbackAsync();
             // Remove pending changes from the failed operation.
             db.ChangeTracker.Clear();
+            Console.WriteLine("TRANSACTION ROLLBACK COMPLETED.");
             throw;
         }
     }

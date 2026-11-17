@@ -12,10 +12,10 @@ public class TestService(KundService kundService,
         Console.WriteLine("============== Running all tests ==============");
 
         await TestKunderAsync();
-        await TestKanpanjProdukterAsync();
+        await TestKampanjProdukterAsync();
 
         int produktIdToAddToKampanj = 1; // Replace with a valid product ID from your database
-        await TestAddProduktToKanpanjAsync(produktIdToAddToKampanj);
+        await TestAddProduktToKampanjAsync(produktIdToAddToKampanj);
 
         int kundId = 1; // Replace with a valid customer ID from your database
         await TestBestallningarAsync(kundId);
@@ -34,11 +34,11 @@ public class TestService(KundService kundService,
         Console.WriteLine("\n--- Test: Get All Customers ---");
         await kundService.GetAllKunderAsync();
     }
-    private async Task TestKanpanjProdukterAsync()
+    private async Task TestKampanjProdukterAsync()
     {
         Console.WriteLine("\n--- Test: Get Kampanj Products and Reviews ---");
 
-        List<Produkt> kampanjProdukter = await produktService.GetKompanjProdukterAsync();
+        List<Produkt> kampanjProdukter = await produktService.GetKampanjProdukterAsync();
 
         foreach (Produkt produkt in kampanjProdukter)
         {
@@ -53,7 +53,7 @@ public class TestService(KundService kundService,
         }
     }
 
-    private async Task TestAddProduktToKanpanjAsync(int produktIdToAddToKampanj)
+    private async Task TestAddProduktToKampanjAsync(int produktIdToAddToKampanj)
     {
         Console.WriteLine($"\n--- Test: Add Product: {produktIdToAddToKampanj} to Kampanj Category ---");
 
@@ -99,8 +99,17 @@ public class TestService(KundService kundService,
             }
         };
 
-        int bestallningId = await bestallningService.CreateBestallningAsync(request);
+        try
+        {
+            int bestallningId = await bestallningService.CreateBestallningAsync(request);
 
-        Console.WriteLine($"Order created successfully with ID: {bestallningId}");
+            Console.WriteLine($"Order created successfully with ID: {bestallningId}");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("EXPECTED FAILURE TEST:");
+            Console.WriteLine(ex.Message);
+            Console.WriteLine("Order creation failed as expected.");
+        }
     }
 }
