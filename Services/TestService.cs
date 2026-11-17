@@ -3,6 +3,7 @@ using Produkter.Shared.Dto;
 using Produkter.Extensions;
 using Produkter.Data;
 using Microsoft.EntityFrameworkCore;
+using System.Diagnostics;
 
 namespace Produkter.Services;
 
@@ -19,7 +20,8 @@ public class TestService(
     KundService kundService,
     ProduktService produktService,
     BestallningService bestallningService,
-    IDbContextFactory<AppDbContext> dbContextFactory
+    IDbContextFactory<AppDbContext> dbContextFactory,
+    QueryCounterInterceptor queryCounter
     )
 {
     /// <summary>
@@ -38,7 +40,7 @@ public class TestService(
         await TestAddProduktToKampanjAsync(produktIdToAddToKampanj);
 
         int kundId = 1; // Replace with a valid customer ID from your database
-        
+
         await TestBestallningarAsync(kundId);
 
         await TestCreateBestallningAsync(kundId, new List<(int ProduktId, int Antal)>
@@ -47,11 +49,100 @@ public class TestService(
             (2, 1) // 2 is a Trådlös mus 1 is its quantity
         });
 
-        await TestGetBestallningarLazyAsync(kundId);
+        await TestCompareLoadingStrategiesAsync(kundId);
 
-        await TestGetBestallningarWithEagerLoadingAsync(kundId);
+        await TestChosenLoadingStrategyAsync(kundId);
 
         "Tests completed".WriteSection();
+    }
+
+    private async Task TestCompareLoadingStrategiesAsync(int kundId)
+    {
+        "COMPARE LAZY AND EAGER LOADING".WriteSection();
+
+        // Measure manual lazy loading (N+1 queries).
+        await using (AppDbContext db = await dbContextFactory.CreateDbContextAsync())
+        {
+            BestallningService service = new BestallningService(db);
+
+            queryCounter.Reset();
+
+            Stopwatch stopwatch = Stopwatch.StartNew();
+
+            List<Bestallning> bestallningar =
+                await service.GetBestallningarLazyAsync(kundId);
+
+            stopwatch.Stop();
+
+            int queryCount = queryCounter.CommandCount;
+
+            "LAZY LOADING RESULTS".WriteInfo();
+            $"Orders loaded: {bestallningar.Count}".WriteInfo();
+            $"SQL commands: {queryCount}".WriteInfo();
+            $"Elapsed time: {stopwatch.Elapsed.TotalMilliseconds:F2} ms".WriteInfo();
+        }
+
+        // Measure eager loading (Include).
+        await using (AppDbContext db = await dbContextFactory.CreateDbContextAsync())
+        {
+            BestallningService service = new BestallningService(db);
+
+            queryCounter.Reset();
+
+            Stopwatch stopwatch = Stopwatch.StartNew();
+
+            List<Bestallning> bestallningar =
+                await service.GetBestallningarWithEagerLoadingAsync(kundId);
+
+            stopwatch.Stop();
+
+            int queryCount = queryCounter.CommandCount;
+
+            "EAGER LOADING RESULTS".WriteInfo();
+            $"Orders loaded: {bestallningar.Count}".WriteInfo();
+            $"SQL commands: {queryCount}".WriteInfo();
+            $"Elapsed time: {stopwatch.Elapsed.TotalMilliseconds:F2} ms".WriteInfo();
+        }
+    }
+
+    private async Task TestChosenLoadingStrategyAsync(int kundId)
+    {
+        "FINAL TEST: EAGER LOADING".WriteSection();
+
+        await using (AppDbContext db =
+            await dbContextFactory.CreateDbContextAsync())
+        {
+            BestallningService service = new BestallningService(db);
+
+            queryCounter.Reset();
+
+            Stopwatch stopwatch = Stopwatch.StartNew();
+
+            List<Bestallning> bestallningar =
+                await service.GetBestallningarWithEagerLoadingAsync(kundId);
+
+            stopwatch.Stop();
+
+            int queryCount = queryCounter.CommandCount;
+
+            $"Orders loaded: {bestallningar.Count}".WriteInfo();
+            $"SQL commands: {queryCount}".WriteInfo();
+            $"Elapsed time: {stopwatch.Elapsed.TotalMilliseconds:F2} ms".WriteInfo();
+
+            foreach (Bestallning bestallning in bestallningar)
+            {
+                $"Order ID: {bestallning.Bestallning_id}".WriteInfo();
+
+                foreach (Bestallningsrad rad in bestallning.Bestallningsrader)
+                {
+                    string radInfo = $"  Product ID: {rad.Produkt_id}, " +
+                        $"Quantity: {rad.Antal}, " +
+                        $"Unit price: {rad.Styckpris:C}, " +
+                        $"Line total: {rad.Antal * rad.Styckpris:C}";
+                    radInfo.WriteInfo();
+                }
+            }
+        }
     }
 
     /// <summary>
@@ -188,44 +279,6 @@ public class TestService(
 
     }
 
-    // get bestallningar for a kundId using GetBestallningarLazyAsync and log the results
-    private async Task TestGetBestallningarLazyAsync(int kundId)
-    {
-        $"GET CUSTOMER: {kundId} ORDERS LAZY".WriteInfo();
-        List<Bestallning> bestallningar = await bestallningService
-            .GetBestallningarLazyAsync(kundId);
-        if (bestallningar.Count == 0)
-        {
-            $"No orders found for customer ID {kundId}.".WriteWarning();
-            return;
-        }
-        foreach (Bestallning bestallning in bestallningar)
-        {
-            string bestallningInfo = $"Order ID: {bestallning.Bestallning_id}, " +
-                $"Date: {bestallning.Bestalld}, " +
-                $"Status: {bestallning.Status}";
-            bestallningInfo.WriteInfo();
-        }
-    }
 
-    // get bestallningar for a kundId using GetBestallningarWithEagerLoadingAsync and log the results
-    private async Task TestGetBestallningarWithEagerLoadingAsync(int kundId)
-    {
-        $"GET CUSTOMER: {kundId} ORDERS WITH EAGER LOADING".WriteInfo();
-        List<Bestallning> bestallningar = await bestallningService
-            .GetBestallningarWithEagerLoadingAsync(kundId);
-        if (bestallningar.Count == 0)
-        {
-            $"No orders found for customer ID {kundId}.".WriteWarning();
-            return;
-        }
-        foreach (Bestallning bestallning in bestallningar)
-        {
-            string bestallningInfo = $"Order ID: {bestallning.Bestallning_id}, " +
-                $"Date: {bestallning.Bestalld}, " +
-                $"Status: {bestallning.Status}";
-            bestallningInfo.WriteInfo();
-        }
-    }
 
 }
