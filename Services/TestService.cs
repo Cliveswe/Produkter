@@ -4,10 +4,22 @@ using Produkter.Extensions;
 
 namespace Produkter.Services;
 
+/// <summary>
+/// Runs tests for customer, campaign product, and order services.
+/// </summary>
+/// <remarks>Uses product and customer IDs and order details defined in the test methods.</remarks>
+/// <param name="kundService">The customer service used to retrieve customer information.</param>
+/// <param name="produktService">The product service used to retrieve campaign products and update campaign products.</param>
+/// <param name="bestallningService">The order service used to retrieve and create orders.</param>
 public class TestService(KundService kundService,
     ProduktService produktService,
     BestallningService bestallningService)
 {
+    /// <summary>
+    /// Runs the customer, campaign product, and order tests.
+    /// </summary>
+    /// <remarks>Uses product and customer IDs and order details defined in the method.</remarks>
+    /// <returns>A task representing the asynchronous test run.</returns>
     public async Task RunAllTestsAsync()
     {
         "Running all tests".WriteSection();
@@ -30,6 +42,10 @@ public class TestService(KundService kundService,
         "Tests completed".WriteSection();
     }
 
+    /// <summary>
+    /// Retrieves and displays the total number of customers.
+    /// </summary>
+    /// <returns>A task that represents the asynchronous operation.</returns>
     private async Task TestKunderAsync()
     {
         "GET ALL CUSTOMERS".WriteSection();
@@ -39,6 +55,10 @@ public class TestService(KundService kundService,
         $"Number of customers: {numberOfKunder}".WriteSuccess();
     }
 
+    /// <summary>
+    /// Retrieves campaign products and logs each product’s review count and average rating.
+    /// </summary>
+    /// <returns>A task that represents the asynchronous operation.</returns>
     private async Task TestKampanjProdukterAsync()
     {
         "GET KAMPANJ PRODUCTS AND REVIEWS".WriteInfo();
@@ -57,6 +77,11 @@ public class TestService(KundService kundService,
         }
     }
 
+    /// <summary>
+    /// Adds a product to the Kampanj category and updates its price if it was not already included.
+    /// </summary>
+    /// <param name="produktIdToAddToKampanj">The ID of the product to add to the Kampanj category.</param>
+    /// <returns>A task that represents the asynchronous operation.</returns>
     private async Task TestAddProduktToKampanjAsync(int produktIdToAddToKampanj)
     {
         $"ADD PRODUCT: {produktIdToAddToKampanj} TO KAMPANJ CATEGORY".WriteInfo();
@@ -73,6 +98,11 @@ public class TestService(KundService kundService,
         }
     }
 
+    /// <summary>
+    /// Retrieves and logs order summaries for a customer.
+    /// </summary>
+    /// <param name="kundId">The ID of the customer whose orders are retrieved.</param>
+    /// <returns>A task that represents the asynchronous operation.</returns>
     private async Task TestBestallningarAsync(int kundId)
     {
         $"GET CUSTOMER: {kundId} ORDERS".WriteInfo();
@@ -96,7 +126,14 @@ public class TestService(KundService kundService,
         }
     }
 
-
+    /// <summary>
+    /// Creates an order for a customer and reports the result.
+    /// </summary>
+    /// <remarks>Insufficient stock is treated as an expected failure; other business rule failures are
+    /// rethrown.</remarks>
+    /// <param name="kundId">The identifier of the customer placing the order.</param>
+    /// <param name="orderLines">The product identifiers and quantities to include in the order.</param>
+    /// <returns>A task that represents the asynchronous order creation operation.</returns>
     private async Task TestCreateBestallningAsync(int kundId, List<(int ProduktId, int Antal)> orderLines)
     {
         $"CREATE ORDER FOR CUSTOMER: {kundId}".WriteInfo();

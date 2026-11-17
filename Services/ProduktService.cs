@@ -4,6 +4,10 @@ using Produkter.Models;
 
 namespace Produkter.Services;
 
+/// <summary>
+/// Provides operations for products in the Kampanj category.
+/// </summary>
+/// <param name="db">The database context used to access products and categories.</param>
 public class ProduktService(AppDbContext db)
 {
     /// <summary>

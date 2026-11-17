@@ -7,15 +7,19 @@ using Produkter.Shared.Dto;
 
 namespace Produkter.Services;
 
+/// <summary>
+/// Provides operations for retrieving customer order summaries and creating orders.
+/// </summary>
+/// <remarks>Order creation and inventory updates are performed within a database transaction.</remarks>
+/// <param name="db">The database context used to access and update orders, order lines, and products.</param>
 public class BestallningService(AppDbContext db)
 {
-
     /// <summary>
     /// Retrieves order summaries for a customer, ordered by order date from newest to oldest.
     /// </summary>
-    /// <param name="kundId">The identifier of the customer whose orders are retrieved.</param>
-    /// <returns>A task that represents the asynchronous operation. The task result contains the customer's order summaries,
-    /// including each order's identifier, date, status, and total amount.</returns>
+    /// <param name="kundId">The ID of the customer whose orders are retrieved.</param>
+    /// <returns>A task representing the asynchronous operation. The task result contains the customer's order summaries,
+    /// including each order's ID, date, status, and total.</returns>
     public async Task<List<BestallningSummaryDto>> GetBestallningSummariesAsync(int kundId)
     {
         return await db.Bestallningar
@@ -33,6 +37,13 @@ public class BestallningService(AppDbContext db)
             .ToListAsync();
     }
 
+    /// <summary>
+    /// Creates an order, adds its order lines, and reduces product stock within a transaction.
+    /// </summary>
+    /// <param name="request">The customer and order lines to include in the order.</param>
+    /// <returns>The identifier of the newly created order.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when a requested product is not found, an order-line quantity is not positive, or product stock is
+    /// insufficient.</exception>
     public async Task<int> CreateBestallningAsync(NewBestallningDto request)
     {
         // Start a database transaction to ensure atomicity of the order creation process
