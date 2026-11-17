@@ -95,12 +95,10 @@ public class BestallningService(AppDbContext db)
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Order creation failed: {ex.Message}");
             // Rollback the transaction in case of an error
             await transaction.RollbackAsync();
             // Remove pending changes from the failed operation.
             db.ChangeTracker.Clear();
-            Console.WriteLine("TRANSACTION ROLLBACK COMPLETED.");
             throw;
         }
     }

@@ -32,15 +32,16 @@ public class TestService(KundService kundService,
 
     private async Task TestKunderAsync()
     {
-        "Get all customers".ToUpper().WriteSection();
+        "GET ALL CUSTOMERS".WriteSection();
 
         int numberOfKunder = await kundService.GetAllKunderAsync();
 
         $"Number of customers: {numberOfKunder}".WriteSuccess();
     }
+
     private async Task TestKampanjProdukterAsync()
     {
-        "Get Kampanj Products and Reviews".ToUpper().WriteInfo();
+        "GET KAMPANJ PRODUCTS AND REVIEWS".WriteInfo();
 
         List<Produkt> kampanjProdukter = await produktService.GetKampanjProdukterAsync();
 
@@ -52,14 +53,13 @@ public class TestService(KundService kundService,
 
             string snittText = snitt.HasValue ? snitt.Value.ToString("0.00") : "No reviews";
 
-            Console.WriteLine(
-                $"Produkt: {produkt.Namn} : {produkt.Recensioner.Count} recensioner, Snittbetyg: {snittText}");
+            $"Produkt: {produkt.Namn} : {produkt.Recensioner.Count} recensioner, Snittbetyg: {snittText}".WriteInfo();
         }
     }
 
     private async Task TestAddProduktToKampanjAsync(int produktIdToAddToKampanj)
     {
-        $"Add Product: {produktIdToAddToKampanj} to Kampanj Category".ToUpper().WriteInfo();
+        $"ADD PRODUCT: {produktIdToAddToKampanj} TO KAMPANJ CATEGORY".WriteInfo();
 
         bool added = await produktService.AddProduktToKampanjAsync(produktIdToAddToKampanj);
 
@@ -75,7 +75,7 @@ public class TestService(KundService kundService,
 
     private async Task TestBestallningarAsync(int kundId)
     {
-        $"Get Customer: {kundId} Orders".ToUpper().WriteInfo();
+        $"GET CUSTOMER: {kundId} ORDERS".WriteInfo();
 
         List<BestallningSummaryDto> bestallningar = await bestallningService
             .GetBestallningSummariesAsync(kundId);
@@ -99,15 +99,16 @@ public class TestService(KundService kundService,
 
     private async Task TestCreateBestallningAsync(int kundId, List<(int ProduktId, int Antal)> orderLines)
     {
-        $"Create Order for Customer: {kundId}".ToUpper().WriteInfo();
+        $"CREATE ORDER FOR CUSTOMER: {kundId}".WriteInfo();
         NewBestallningDto request = new NewBestallningDto
         {
             KundId = kundId,
-            Bestallningsrader = new List<NewBestallningsradDto>
+            Bestallningsrader = orderLines
+            .Select(line => new NewBestallningsradDto
             {
-                new NewBestallningsradDto { ProduktId = orderLines[0].ProduktId, Antal = orderLines[0].Antal },
-                new NewBestallningsradDto { ProduktId = orderLines[1].ProduktId, Antal = orderLines[1].Antal }
-            }
+                ProduktId = line.ProduktId,
+                Antal = line.Antal
+            }).ToList()
         };
 
         try
@@ -116,11 +117,25 @@ public class TestService(KundService kundService,
 
             $"Order created successfully with ID: {bestallningId}".WriteSuccess();
         }
+
         catch (InvalidOperationException ex)
         {
-            "EXPECTED FAILURE TEST:".WriteWarning();
-            ex.Message.WriteError();
-            "Order creation failed as expected.".WriteInfo();
+            // This is a fragile solution because it depends on the exact wording of the exception.
+            if (ex.Message.StartsWith("Not enough stock"))
+            {
+                "EXPECTED FAILURE TEST".WriteWarning();
+                ex.Message.WriteError();
+                "Order creation was correctly rejected due to insufficient stock."
+                    .WriteSuccess();
+            }
+            else
+            {
+                "UNEXPECTED BUSINESS RULE FAILURE".WriteError();
+                ex.Message.WriteError();
+
+                throw;
+            }
         }
+
     }
 }
