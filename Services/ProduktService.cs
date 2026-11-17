@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Produkter.Data;
+using Produkter.Extensions;
 using Produkter.Models;
 
 namespace Produkter.Services;
@@ -13,7 +14,6 @@ public class ProduktService(AppDbContext db)
     /// including their reviews.</returns>
     public async Task<List<Produkt>> GetKampanjProdukterAsync()
     {
-        Console.WriteLine("ProduktService initialized.");
         //Find the category ID for "kampanj"
         int kampanjId = await db.Kategorier
             .Where(k => k.Namn == "Kampanj")
@@ -60,7 +60,6 @@ public class ProduktService(AppDbContext db)
 
             if (alreadyInKampanj)
             {
-                Console.WriteLine("Product is already in the Kampanj category.");
                 await transaction.RollbackAsync();
                 return false;
             }
@@ -94,11 +93,9 @@ public class ProduktService(AppDbContext db)
             
             return true;
         }
-        catch (Exception ex)
+        catch
         {
-            Console.WriteLine($"Error adding product to kampanj: {ex.Message}");
             await transaction.RollbackAsync();
-
             // Remove pending changes from the failed operation.
             db.ChangeTracker.Clear();
             throw; // Rethrow the exception to be handled by the caller
