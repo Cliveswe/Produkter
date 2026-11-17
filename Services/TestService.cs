@@ -32,12 +32,15 @@ public class TestService(KundService kundService,
 
     private async Task TestKunderAsync()
     {
-        "Get All Customers".WriteInfo();
-        await kundService.GetAllKunderAsync();
+        "Get all customers".ToUpper().WriteSection();
+
+        int numberOfKunder = await kundService.GetAllKunderAsync();
+
+        $"Number of customers: {numberOfKunder}".WriteSuccess();
     }
     private async Task TestKampanjProdukterAsync()
     {
-        "Get Kampanj Products and Reviews".WriteInfo();
+        "Get Kampanj Products and Reviews".ToUpper().WriteInfo();
 
         List<Produkt> kampanjProdukter = await produktService.GetKampanjProdukterAsync();
 
@@ -56,7 +59,7 @@ public class TestService(KundService kundService,
 
     private async Task TestAddProduktToKampanjAsync(int produktIdToAddToKampanj)
     {
-        $"Add Product: {produktIdToAddToKampanj} to Kampanj Category".WriteInfo();
+        $"Add Product: {produktIdToAddToKampanj} to Kampanj Category".ToUpper().WriteInfo();
 
         bool added = await produktService.AddProduktToKampanjAsync(produktIdToAddToKampanj);
 
@@ -72,7 +75,7 @@ public class TestService(KundService kundService,
 
     private async Task TestBestallningarAsync(int kundId)
     {
-        $"Get Customer: {kundId} Orders".WriteInfo();
+        $"Get Customer: {kundId} Orders".ToUpper().WriteInfo();
 
         List<BestallningSummaryDto> bestallningar = await bestallningService
             .GetBestallningSummariesAsync(kundId);
@@ -96,7 +99,7 @@ public class TestService(KundService kundService,
 
     private async Task TestCreateBestallningAsync(int kundId, List<(int ProduktId, int Antal)> orderLines)
     {
-        $"Create Order for Customer: {kundId}".WriteInfo();
+        $"Create Order for Customer: {kundId}".ToUpper().WriteInfo();
         NewBestallningDto request = new NewBestallningDto
         {
             KundId = kundId,
