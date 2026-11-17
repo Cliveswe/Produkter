@@ -56,6 +56,12 @@ public class TestService(
         "Tests completed".WriteSection();
     }
 
+    /// <summary>
+    /// Compares lazy and eager loading for a customer's orders and reports the order count, SQL command count, and
+    /// elapsed time for each strategy.
+    /// </summary>
+    /// <param name="kundId">The ID of the customer whose orders are loaded.</param>
+    /// <returns>A task that represents the asynchronous comparison operation.</returns>
     private async Task TestCompareLoadingStrategiesAsync(int kundId)
     {
         "COMPARE LAZY AND EAGER LOADING".WriteSection();
@@ -105,6 +111,11 @@ public class TestService(
         }
     }
 
+    /// <summary>
+    /// Loads and reports a customer's orders using eager loading, including query count and elapsed time.
+    /// </summary>
+    /// <param name="kundId">The identifier of the customer whose orders are loaded.</param>
+    /// <returns>A task that represents the asynchronous operation.</returns>
     private async Task TestChosenLoadingStrategyAsync(int kundId)
     {
         "FINAL TEST: EAGER LOADING".WriteSection();
@@ -278,7 +289,4 @@ public class TestService(
         }
 
     }
-
-
-
 }
