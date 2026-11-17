@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Produkter.Data;
-using Produkter.Extensions;
 using Produkter.Models;
 
 namespace Produkter.Services;
@@ -65,7 +64,7 @@ public class ProduktService(AppDbContext db)
             }
 
             // Update the product's price by multiplying it with the factor
-            int numberOfproduktsUpdated = await db.Produkter
+            int numberOfproductsUpdated = await db.Produkter
                 .Where(p => p.ProduktId == produktId)
                 .ExecuteUpdateAsync(s =>
                 s.SetProperty(
@@ -74,10 +73,12 @@ public class ProduktService(AppDbContext db)
                     )
                 );
 
-            
-            if (numberOfproduktsUpdated == 0)
+
+            if (numberOfproductsUpdated == 0)
             {
-                throw new Exception($"No product found with ID {produktId}");
+                throw new InvalidOperationException(
+                    $"No product found with ID {produktId}"
+                    );
             }
 
             // Add the product to the "kampanj" category
@@ -90,7 +91,7 @@ public class ProduktService(AppDbContext db)
             // Save changes and commit transaction
             await db.SaveChangesAsync();
             await transaction.CommitAsync();
-            
+
             return true;
         }
         catch
