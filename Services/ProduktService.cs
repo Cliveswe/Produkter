@@ -64,7 +64,7 @@ public class ProduktService(AppDbContext db)
             }
 
             // Update the product's price by multiplying it with the factor
-            int numberOfproductsUpdated = await db.Produkter
+            int numberOfProductsUpdated = await db.Produkter
                 .Where(p => p.ProduktId == produktId)
                 .ExecuteUpdateAsync(s =>
                 s.SetProperty(
@@ -74,7 +74,7 @@ public class ProduktService(AppDbContext db)
                 );
 
 
-            if (numberOfproductsUpdated == 0)
+            if (numberOfProductsUpdated == 0)
             {
                 throw new InvalidOperationException(
                     $"No product found with ID {produktId}"
