@@ -21,9 +21,16 @@ public static class ServiceCollectionExtensions
         this IServiceCollection services,
         string connectionString)
     {
-        services.AddDbContext<AppDbContext>(options =>
+
+        services.AddSingleton<QueryCounterInterceptor>();
+
+        // AddDbContextFactory lets us create a fresh context for each measurement without
+        // changing our existing service architecture.
+        _ = services.AddDbContextFactory<AppDbContext>((serviceProvider, options) =>
         {
             options.UseNpgsql(connectionString);
+            options.AddInterceptors(
+                serviceProvider.GetRequiredService<QueryCounterInterceptor>());
             options.LogTo(
                 Console.WriteLine,
                 new[]

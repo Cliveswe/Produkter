@@ -1,19 +1,26 @@
 ﻿using Produkter.Models;
 using Produkter.Shared.Dto;
 using Produkter.Extensions;
+using Produkter.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace Produkter.Services;
 
 /// <summary>
-/// Runs tests for customer, campaign product, and order services.
+/// Coordinates customer, campaign product, and order tests.
 /// </summary>
-/// <remarks>Uses product and customer IDs and order details defined in the test methods.</remarks>
-/// <param name="kundService">The customer service used to retrieve customer information.</param>
-/// <param name="produktService">The product service used to retrieve campaign products and update campaign products.</param>
-/// <param name="bestallningService">The order service used to retrieve and create orders.</param>
-public class TestService(KundService kundService,
+/// <remarks>The tests use predefined customer and product IDs, which must correspond to valid database
+/// records.</remarks>
+/// <param name="kundService">The service used to retrieve customer information.</param>
+/// <param name="produktService">The service used to retrieve campaign products and update product categories.</param>
+/// <param name="bestallningService">The service used to retrieve and create orders.</param>
+/// <param name="dbContextFactory">The factory for creating AppDbContext instances.</param>
+public class TestService(
+    KundService kundService,
     ProduktService produktService,
-    BestallningService bestallningService)
+    BestallningService bestallningService,
+    IDbContextFactory<AppDbContext> dbContextFactory
+    )
 {
     /// <summary>
     /// Runs the customer, campaign product, and order tests.
