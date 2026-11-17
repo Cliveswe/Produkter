@@ -2,6 +2,8 @@
 using Microsoft.Extensions.DependencyInjection;
 using Produkter.Data;
 using Produkter.Services;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.Extensions.Logging;
 
 namespace Produkter.Extensions;
 
@@ -14,18 +16,24 @@ public static class ServiceCollectionExtensions
         services.AddDbContext<AppDbContext>(options =>
         {
             options.UseNpgsql(connectionString);
-
             options.LogTo(
                 Console.WriteLine,
-                Microsoft.Extensions.Logging.LogLevel.Information);
+                new[]
+                {
+                    RelationalEventId.CommandExecuted,
+                    RelationalEventId.TransactionStarted,
+                    RelationalEventId.TransactionCommitted,
+                    RelationalEventId.TransactionRolledBack
+                },
+                LogLevel.Debug);
         });
 
         // Register application services
         services.AddScoped<KundService>();
         services.AddScoped<ProduktService>();
         services.AddScoped<BestallningService>();
-
         services.AddScoped<TestService>();
+
         return services;
     }
 }
