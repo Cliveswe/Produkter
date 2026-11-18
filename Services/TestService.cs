@@ -1,8 +1,8 @@
-﻿using Produkter.Models;
-using Produkter.Shared.Dto;
-using Produkter.Extensions;
+﻿using Microsoft.EntityFrameworkCore;
 using Produkter.Data;
-using Microsoft.EntityFrameworkCore;
+using Produkter.Extensions;
+using Produkter.Models;
+using Produkter.Shared.Dto;
 using System.Diagnostics;
 
 namespace Produkter.Services;
@@ -17,7 +17,6 @@ namespace Produkter.Services;
 /// <param name="bestallningService">The service used to retrieve and create orders.</param>
 /// <param name="dbContextFactory">The factory for creating AppDbContext instances.</param>
 public class TestService(
-    KundService kundService,
     ProduktService produktService,
     BestallningService bestallningService,
     IDbContextFactory<AppDbContext> dbContextFactory,
@@ -33,7 +32,6 @@ public class TestService(
     {
         "Running all tests".WriteSection();
 
-        await TestKunderAsync();
         await TestKampanjProdukterAsync();
 
         int produktIdToAddToKampanj = 1; // Replace with a valid product ID from your database
@@ -154,19 +152,6 @@ public class TestService(
                 }
             }
         }
-    }
-
-    /// <summary>
-    /// Retrieves and displays the total number of customers.
-    /// </summary>
-    /// <returns>A task that represents the asynchronous operation.</returns>
-    private async Task TestKunderAsync()
-    {
-        "GET ALL CUSTOMERS".WriteSection();
-
-        int numberOfKunder = await kundService.GetAllKunderAsync();
-
-        $"Number of customers: {numberOfKunder}".WriteSuccess();
     }
 
     /// <summary>

@@ -53,13 +53,15 @@ These operations are performed inside a database transaction. If an operation fa
 
 The application also checks that requested quantities are positive and that sufficient stock is available.
 
+An additional test sets a product's stock quantity to zero and attempts to create an order. The operation is expected to fail, and the transaction rollback ensures that no partial order or stock changes are persisted.
+
 ### 4. SQL logging
 
 Entity Framework Core logging is enabled to display the SQL commands sent to PostgreSQL.
 
 The logging includes database commands and transaction events, making it possible to inspect generated SQL and verify that transactions are committed or rolled back.
 
-### 5. Lazy loading vs. eager loading (VG)
+### 5. Lazy loading vs. eager loading
 
 The application compares two approaches to retrieving orders and their order lines.
 
@@ -67,6 +69,7 @@ The application compares two approaches to retrieving orders and their order lin
 
 - First retrieves the customer's orders.
 - Then executes a separate query for each order to retrieve its order lines.
+- Uses EF Core's `Entry()` and `Collection().LoadAsync()` methods to load the related data explicitly.
 - The number of SQL queries increases with the number of orders.
 
 **Eager loading**
@@ -80,11 +83,13 @@ Both approaches are measured using:
 - Number of SQL commands
 - Execution time in milliseconds
 
-The application then uses eager loading as the selected strategy.
+The application uses a query counter interceptor to count executed database commands and a stopwatch to measure execution time.
+
+After comparing the two strategies, eager loading is selected and tested again as the final loading strategy.
 
 ## Project structure
 
-The project is organized into separate folders for data access, models, services, and configuration.
+The project is organized into separate folders for data access, models, DTOs, services, and configuration.
 
 ```text
 Produkter/
@@ -96,12 +101,12 @@ Produkter/
 │   ├── Kund.cs
 │   ├── Bestallning.cs
 │   ├── Bestallningsrad.cs
+│   ├── Produkt.cs
 │   └── ...
 ├── DTOs/
 │   ├── BestallningSummaryDto.cs
 │   └── NewBestallningDto.cs
 ├── Services/
-│   ├── KundService.cs
 │   ├── ProduktService.cs
 │   ├── BestallningService.cs
 │   └── TestService.cs
@@ -115,19 +120,24 @@ Produkter/
 
 The application reads database connection settings from a `.env` file.
 
-Create a `.env` file in the project directory and add the following variables:
+An example file named `.env.example` is included in the project. It shows the required environment variables and the expected structure of the configuration file.
+
+To configure the application:
+
+1. Copy `.env.example` and rename the copy to `.env`.
+2. Open `.env` and replace the example values with your PostgreSQL connection details.
+
+The `.env.example` file contains the following structure:
 
 ```env
 DB_HOST=localhost
-DB_PORT=5433
+DB_PORT=5432
 DB_NAME=your_database_name
 DB_USER=your_database_user
 DB_PASSWORD=your_database_password
 ```
 
-Replace the example values with your PostgreSQL connection details.
-
-**Important:** Never commit the `.env` file or expose database credentials in source code. The `.env` file should be included in `.gitignore`.
+**Important:** Never commit the `.env` file or expose database credentials in source code. The `.env` file should be included in `.gitignore`. The `.env.example` file can be committed because it contains only placeholder values, not actual credentials.
 
 ## Database
 
@@ -148,7 +158,7 @@ Make sure the database is running and that the configured database user has the 
 
 The application executes the tests through `TestService` and prints the results and generated SQL commands in the console.
 
-## VG – Example measurements
+## Example measurements
 
 The following measurements were obtained during one test run with 8 orders for the same customer:
 
@@ -164,5 +174,7 @@ Execution times can vary depending on database load, caching, and other factors.
 ## Conclusion
 
 The project demonstrates how Entity Framework Core can be used to map an existing relational database, retrieve and modify data, and manage transactions.
+
+The transaction tests demonstrate how database consistency is maintained when an order succeeds or fails.
 
 The comparison between lazy and eager loading demonstrates how loading strategies affect the number of SQL commands and application performance. Based on the measurements, eager loading was selected for retrieving orders and their order lines.
