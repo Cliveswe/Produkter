@@ -50,7 +50,6 @@ public class TestService(
         await TestCompareLoadingStrategiesAsync(kundId);
 
         await TestChosenLoadingStrategyAsync(kundId);
-
         "Tests completed".WriteSection();
     }
 
@@ -79,7 +78,6 @@ public class TestService(
             stopwatch.Stop();
 
             int queryCount = queryCounter.CommandCount;
-
             "LAZY LOADING RESULTS".WriteInfo();
             $"Orders loaded: {bestallningar.Count}".WriteInfo();
             $"SQL commands: {queryCount}".WriteInfo();
@@ -101,7 +99,6 @@ public class TestService(
             stopwatch.Stop();
 
             int queryCount = queryCounter.CommandCount;
-
             "EAGER LOADING RESULTS".WriteInfo();
             $"Orders loaded: {bestallningar.Count}".WriteInfo();
             $"SQL commands: {queryCount}".WriteInfo();
@@ -133,7 +130,6 @@ public class TestService(
             stopwatch.Stop();
 
             int queryCount = queryCounter.CommandCount;
-
             $"Orders loaded: {bestallningar.Count}".WriteInfo();
             $"SQL commands: {queryCount}".WriteInfo();
             $"Elapsed time: {stopwatch.Elapsed.TotalMilliseconds:F2} ms".WriteInfo();
@@ -171,7 +167,6 @@ public class TestService(
             : null;
 
             string snittText = snitt.HasValue ? snitt.Value.ToString("0.00") : "No reviews";
-
             $"Produkt: {produkt.Namn} : {produkt.Recensioner.Count} recensioner, Snittbetyg: {snittText}".WriteInfo();
         }
     }
@@ -250,7 +245,6 @@ public class TestService(
         try
         {
             int bestallningId = await bestallningService.CreateBestallningAsync(request);
-
             $"Order created successfully with ID: {bestallningId}".WriteSuccess();
         }
 
@@ -262,7 +256,7 @@ public class TestService(
                 "EXPECTED FAILURE TEST".WriteWarning();
                 ex.Message.WriteError();
                 "Order creation was correctly rejected due to insufficient stock."
-                    .WriteSuccess();
+.WriteSuccess(                );
             }
             else
             {
