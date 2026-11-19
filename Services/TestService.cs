@@ -255,8 +255,7 @@ public class TestService(
             {
                 "EXPECTED FAILURE TEST".WriteWarning();
                 ex.Message.WriteError();
-                "Order creation was correctly rejected due to insufficient stock."
-.WriteSuccess(                );
+                "Order creation was correctly rejected due to insufficient stock.".WriteSuccess();
             }
             else
             {
