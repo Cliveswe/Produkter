@@ -18,6 +18,9 @@ public class Program
         // Configure dependency injection
         HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
 
+        // Configure logging to disable EF Core command and transaction logs
+        builder.Logging.AddApplicationLogging();
+
         // Add application services and configure the database context
         builder.Services.AddApplicationServices(connectionString);
 

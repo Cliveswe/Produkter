@@ -57,9 +57,7 @@ An additional test sets a product's stock quantity to zero and attempts to creat
 
 ### 4. SQL logging
 
-Entity Framework Core logging is enabled to display the SQL commands sent to PostgreSQL.
-
-The logging includes database commands and transaction events, making it possible to inspect generated SQL and verify that transactions are committed or rolled back.
+Entity Framework Core `LogTo` logging displays SQL commands sent to PostgreSQL and transaction events, making it possible to inspect generated SQL and verify that transactions are committed or rolled back. The host logger filters these EF Core categories to avoid printing the same events a second time.
 
 ### 5. Lazy loading vs. eager loading
 
