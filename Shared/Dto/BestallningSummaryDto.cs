@@ -1,6 +1,6 @@
 ﻿namespace Produkter.Shared.Dto;
 
-public class BestallningSummaryDto
+public record BestallningSummaryDto
 {
     public int BestallningId { get; set; }
     public DateTimeOffset BestallningDatum { get; set; }
