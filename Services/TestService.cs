@@ -8,16 +8,12 @@ using System.Diagnostics;
 namespace Produkter.Services;
 
 /// <summary>
-/// Coordinates customer, campaign product, and order tests.
+/// Runs integration tests for customer orders, order creation, and loading strategies.
 /// </summary>
-/// <remarks>The tests use predefined customer and product IDs, which must correspond to valid database
-/// records.</remarks>
-/// <param name="kundService">The service used to retrieve customer information.</param>
-/// <param name="produktService">The service used to retrieve campaign products and update product categories.</param>
-/// <param name="bestallningService">The service used to retrieve and create orders.</param>
-/// <param name="dbContextFactory">The factory for creating AppDbContext instances.</param>
+/// <param name="bestallningService">Provides order retrieval and creation operations.</param>
+/// <param name="dbContextFactory">Creates database contexts for loading strategy tests.</param>
+/// <param name="queryCounter">Tracks SQL commands executed during loading strategy tests.</param>
 public class TestService(
-    ProduktService produktService,
     BestallningService bestallningService,
     IDbContextFactory<AppDbContext> dbContextFactory,
     QueryCounterInterceptor queryCounter
@@ -32,24 +28,24 @@ public class TestService(
     {
         "Running all tests".WriteSection();
 
-        await TestKampanjProdukterAsync();
-
-        int produktIdToAddToKampanj = 1; // Replace with a valid product ID from your database
-        await TestAddProduktToKampanjAsync(produktIdToAddToKampanj);
-
         int kundId = 1; // Replace with a valid customer ID from your database
-
+        // Test the retrieval of customer orders
         await TestBestallningarAsync(kundId);
 
+
+        // Test the creation of an order for the customer with specified product IDs and quantities
         await TestCreateBestallningAsync(kundId, new List<(int ProduktId, int Antal)>
         {
             (1, 2), // 1 is a Laptop 14" 2 is its quantity
             (2, 1) // 2 is a Trådlös mus 1 is its quantity
         });
 
+        // Test the comparison of lazy and eager loading strategies for the customer's orders
         await TestCompareLoadingStrategiesAsync(kundId);
 
+        // Test the chosen loading strategy (eager loading) for the customer's orders
         await TestChosenLoadingStrategyAsync(kundId);
+
         "Tests completed".WriteSection();
     }
 
@@ -77,10 +73,10 @@ public class TestService(
 
             stopwatch.Stop();
 
-            int queryCount = queryCounter.CommandCount;
+
             "LAZY LOADING RESULTS".WriteInfo();
             $"Orders loaded: {bestallningar.Count}".WriteInfo();
-            $"SQL commands: {queryCount}".WriteInfo();
+            $"SQL commands: {queryCounter.CommandCount}".WriteInfo();
             $"Elapsed time: {stopwatch.Elapsed.TotalMilliseconds:F2} ms".WriteInfo();
         }
 
@@ -98,10 +94,9 @@ public class TestService(
 
             stopwatch.Stop();
 
-            int queryCount = queryCounter.CommandCount;
             "EAGER LOADING RESULTS".WriteInfo();
             $"Orders loaded: {bestallningar.Count}".WriteInfo();
-            $"SQL commands: {queryCount}".WriteInfo();
+            $"SQL commands: {queryCounter.CommandCount}".WriteInfo();
             $"Elapsed time: {stopwatch.Elapsed.TotalMilliseconds:F2} ms".WriteInfo();
         }
     }
@@ -129,9 +124,8 @@ public class TestService(
 
             stopwatch.Stop();
 
-            int queryCount = queryCounter.CommandCount;
             $"Orders loaded: {bestallningar.Count}".WriteInfo();
-            $"SQL commands: {queryCount}".WriteInfo();
+            $"SQL commands: {queryCounter.CommandCount}".WriteInfo();
             $"Elapsed time: {stopwatch.Elapsed.TotalMilliseconds:F2} ms".WriteInfo();
 
             foreach (Bestallning bestallning in bestallningar)
@@ -147,48 +141,6 @@ public class TestService(
                     radInfo.WriteInfo();
                 }
             }
-        }
-    }
-
-    /// <summary>
-    /// Retrieves campaign products and logs each product’s review count and average rating.
-    /// </summary>
-    /// <returns>A task that represents the asynchronous operation.</returns>
-    private async Task TestKampanjProdukterAsync()
-    {
-        "GET KAMPANJ PRODUCTS AND REVIEWS".WriteInfo();
-
-        List<Produkt> kampanjProdukter = await produktService.GetKampanjProdukterAsync();
-
-        foreach (Produkt produkt in kampanjProdukter)
-        {
-            double? snitt = produkt.Recensioner.Count > 0
-            ? produkt.Recensioner.Average(r => r.Betyg)
-            : null;
-
-            string snittText = snitt.HasValue ? snitt.Value.ToString("0.00") : "No reviews";
-            $"Produkt: {produkt.Namn} : {produkt.Recensioner.Count} recensioner, Snittbetyg: {snittText}".WriteInfo();
-        }
-    }
-
-    /// <summary>
-    /// Adds a product to the Kampanj category and updates its price if it was not already included.
-    /// </summary>
-    /// <param name="produktIdToAddToKampanj">The ID of the product to add to the Kampanj category.</param>
-    /// <returns>A task that represents the asynchronous operation.</returns>
-    private async Task TestAddProduktToKampanjAsync(int produktIdToAddToKampanj)
-    {
-        $"ADD PRODUCT: {produktIdToAddToKampanj} TO KAMPANJ CATEGORY".WriteInfo();
-
-        bool added = await produktService.AddProduktToKampanjAsync(produktIdToAddToKampanj);
-
-        if (added)
-        {
-            $"Product with ID {produktIdToAddToKampanj} added to the 'kampanj' category and price updated.".WriteSuccess();
-        }
-        else
-        {
-            $"Product {produktIdToAddToKampanj} was already in Kampanj. No changes were made.".WriteWarning();
         }
     }
 
@@ -253,7 +205,7 @@ public class TestService(
             // This is a fragile solution because it depends on the exact wording of the exception.
             if (ex.Message.StartsWith("Not enough stock"))
             {
-                "EXPECTED FAILURE TEST".WriteWarning();
+                "EXPECTED FAILURE!".WriteWarning();
                 ex.Message.WriteError();
                 "Order creation was correctly rejected due to insufficient stock.".WriteSuccess();
             }

@@ -44,7 +44,6 @@ public static class ServiceCollectionExtensions
         });
 
         // Register application services
-        services.AddScoped<ProduktService>();
         services.AddScoped<BestallningService>();
         services.AddScoped<TestService>();
 
