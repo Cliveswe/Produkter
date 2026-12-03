@@ -105,7 +105,6 @@ Produkter/
 │   ├── BestallningSummaryDto.cs
 │   └── NewBestallningDto.cs
 ├── Services/
-│   ├── ProduktService.cs
 │   ├── BestallningService.cs
 │   └── TestService.cs
 ├── Extensions/
